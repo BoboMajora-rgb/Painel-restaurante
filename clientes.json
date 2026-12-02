@@ -1,0 +1,632 @@
+[
+  {
+    "nome": "Joelson Dias",
+    "telefone": "21990002222",
+    "bairro": "Centro",
+    "cpf": "13240183722",
+    "fonte": "salão",
+    "aceita_promocoes": false,
+    "cadastrado_em": "04/11/2026 20:04:33"
+  },
+  {
+    "nome": "Mariana Souza",
+    "telefone": "21987654321",
+    "bairro": "Copacabana",
+    "cpf": "82425666745",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "10/11/2026 14:20:10"
+  },
+  {
+    "nome": "Carlos Eduardo Silva",
+    "telefone": "21971234567",
+    "bairro": "Botafogo",
+    "cpf": "52998224725",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "12/11/2026 19:45:22"
+  },
+  {
+    "nome": "Beatriz Lima",
+    "telefone": "21998761234",
+    "bairro": "Ipanema",
+    "cpf": "11144477735",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "14/11/2026 12:30:15"
+  },
+  {
+    "nome": "Rodrigo Guimarães",
+    "telefone": "21982345678",
+    "bairro": "Tijuca",
+    "cpf": "39053344705",
+    "fonte": "delivery",
+    "aceita_promocoes": false,
+    "cadastrado_em": "15/11/2026 21:10:00"
+  },
+  {
+    "nome": "Camila Ribeiro",
+    "telefone": "21973456789",
+    "bairro": "Flamengo",
+    "cpf": "53417715245",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "17/11/2026 20:05:40"
+  },
+  {
+    "nome": "Lucas Fontana",
+    "telefone": "21994567890",
+    "bairro": "Leblon",
+    "cpf": "11133039642",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "18/11/2026 18:40:12"
+  },
+  {
+    "nome": "Fernanda Alves",
+    "telefone": "21915881399",
+    "bairro": "Tijuca",
+    "cpf": "86987973008",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "20/11/2026 13:07:18"
+  },
+  {
+    "nome": "Gabriel Mendes",
+    "telefone": "21917075364",
+    "bairro": "Méier",
+    "cpf": "55681518817",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "10/11/2026 16:29:09"
+  },
+  {
+    "nome": "Juliana Costa",
+    "telefone": "21994055761",
+    "bairro": "Vila Isabel",
+    "cpf": "69871689705",
+    "fonte": "whatsapp",
+    "aceita_promocoes": false,
+    "cadastrado_em": "13/11/2026 20:16:54"
+  },
+  {
+    "nome": "Thiago Pereira",
+    "telefone": "21969788093",
+    "bairro": "Grajaú",
+    "cpf": "20819672785",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "08/11/2026 13:40:44"
+  },
+  {
+    "nome": "Patrícia Nunes",
+    "telefone": "21977848648",
+    "bairro": "Centro",
+    "cpf": "87663440005",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "05/11/2026 22:56:38"
+  },
+  {
+    "nome": "Felipe Rocha",
+    "telefone": "21978753477",
+    "bairro": "Barra da Tijuca",
+    "cpf": "87680457190",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "15/11/2026 20:16:28"
+  },
+  {
+    "nome": "Larissa Martins",
+    "telefone": "21926714751",
+    "bairro": "Copacabana",
+    "cpf": "36270107954",
+    "fonte": "salão",
+    "aceita_promocoes": false,
+    "cadastrado_em": "18/11/2026 13:39:50"
+  },
+  {
+    "nome": "Bruno Carvalho",
+    "telefone": "21933190845",
+    "bairro": "Botafogo",
+    "cpf": "20599728337",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "16/11/2026 21:08:38"
+  },
+  {
+    "nome": "Aline Barbosa",
+    "telefone": "21984162294",
+    "bairro": "Méier",
+    "cpf": "86628360113",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "13/11/2026 13:03:53"
+  },
+  {
+    "nome": "Diego Teixeira",
+    "telefone": "21955008754",
+    "bairro": "Tijuca",
+    "cpf": "75177992233",
+    "fonte": "whatsapp",
+    "aceita_promocoes": false,
+    "cadastrado_em": "19/11/2026 20:13:27"
+  },
+  {
+    "nome": "Renata Duarte",
+    "telefone": "21995793186",
+    "bairro": "Ipanema",
+    "cpf": "03208073712",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "01/11/2026 14:41:33"
+  },
+  {
+    "nome": "Marcelo Pinto",
+    "telefone": "21938222646",
+    "bairro": "Grajaú",
+    "cpf": "86164252415",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "15/11/2026 19:49:52"
+  },
+  {
+    "nome": "Vanessa Freitas",
+    "telefone": "21964725877",
+    "bairro": "Vila Isabel",
+    "cpf": "18841330104",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "15/11/2026 22:21:26"
+  },
+  {
+    "nome": "Nicolas Cardoso",
+    "telefone": "21960181590",
+    "bairro": "Vila Isabel",
+    "cpf": "83016613131",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "19/11/2026 13:14:40"
+  },
+  {
+    "nome": "Wagner Castro",
+    "telefone": "21909960308",
+    "bairro": "Barra da Tijuca",
+    "cpf": "24628194874",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "19/11/2026 22:12:23"
+  },
+  {
+    "nome": "Tatiana Azevedo",
+    "telefone": "21919093786",
+    "bairro": "Copacabana",
+    "cpf": "57975432300",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "16/11/2026 17:46:28"
+  },
+  {
+    "nome": "Michele Dias",
+    "telefone": "21911862527",
+    "bairro": "Méier",
+    "cpf": "60189555980",
+    "fonte": "whatsapp",
+    "aceita_promocoes": false,
+    "cadastrado_em": "03/11/2026 13:17:30"
+  },
+  {
+    "nome": "Caio Pereira",
+    "telefone": "21904974650",
+    "bairro": "Botafogo",
+    "cpf": "75291703415",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "13/11/2026 19:05:10"
+  },
+  {
+    "nome": "Ricardo Batista",
+    "telefone": "21984268465",
+    "bairro": "Méier",
+    "cpf": "63212233010",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "10/11/2026 12:09:26"
+  },
+  {
+    "nome": "Úrsula Correia",
+    "telefone": "21999528907",
+    "bairro": "Ipanema",
+    "cpf": "86666176081",
+    "fonte": "salão",
+    "aceita_promocoes": false,
+    "cadastrado_em": "15/11/2026 14:07:21"
+  },
+  {
+    "nome": "Yasmin Oliveira",
+    "telefone": "21910928159",
+    "bairro": "Flamengo",
+    "cpf": "01396245979",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "16/11/2026 19:30:30"
+  },
+  {
+    "nome": "Michele Pereira",
+    "telefone": "21921547280",
+    "bairro": "Lapa",
+    "cpf": "38528084132",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "06/11/2026 17:49:14"
+  },
+  {
+    "nome": "Úrsula Azevedo",
+    "telefone": "21985393363",
+    "bairro": "Ipanema",
+    "cpf": "38750047442",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "12/11/2026 19:51:59"
+  },
+  {
+    "nome": "Daniela Correia",
+    "telefone": "21951313735",
+    "bairro": "Leblon",
+    "cpf": "37990751194",
+    "fonte": "whatsapp",
+    "aceita_promocoes": false,
+    "cadastrado_em": "16/11/2026 14:27:50"
+  },
+  {
+    "nome": "Wagner Monteiro",
+    "telefone": "21916761222",
+    "bairro": "Botafogo",
+    "cpf": "02972997514",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "01/11/2026 12:51:46"
+  },
+  {
+    "nome": "Wagner Araújo",
+    "telefone": "21982633043",
+    "bairro": "Centro",
+    "cpf": "48395486251",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "15/11/2026 22:37:52"
+  },
+  {
+    "nome": "Igor Vieira",
+    "telefone": "21968282880",
+    "bairro": "Lapa",
+    "cpf": "72902227922",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "11/11/2026 22:33:33"
+  },
+  {
+    "nome": "Úrsula Nascimento",
+    "telefone": "21918033401",
+    "bairro": "Grajaú",
+    "cpf": "87801759885",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "09/11/2026 19:32:34"
+  },
+  {
+    "nome": "Fabiana Nascimento",
+    "telefone": "21983848372",
+    "bairro": "Ipanema",
+    "cpf": "61675136190",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "04/11/2026 14:45:41"
+  },
+  {
+    "nome": "Bianca Correia",
+    "telefone": "21924273167",
+    "bairro": "Flamengo",
+    "cpf": "23268656340",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "12/11/2026 12:21:35"
+  },
+  {
+    "nome": "Ricardo Medeiros",
+    "telefone": "21906589481",
+    "bairro": "Madureira",
+    "cpf": "13114402402",
+    "fonte": "salão",
+    "aceita_promocoes": false,
+    "cadastrado_em": "22/11/2026 16:25:09"
+  },
+  {
+    "nome": "Úrsula Vieira",
+    "telefone": "21997514026",
+    "bairro": "Tijuca",
+    "cpf": "14014193136",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "11/11/2026 20:26:59"
+  },
+  {
+    "nome": "Jéssica Lopes",
+    "telefone": "21992083124",
+    "bairro": "Vila Isabel",
+    "cpf": "02344834745",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "12/11/2026 12:16:02"
+  },
+  {
+    "nome": "Ana Santos",
+    "telefone": "21988387371",
+    "bairro": "Ipanema",
+    "cpf": "67868433523",
+    "fonte": "whatsapp",
+    "aceita_promocoes": false,
+    "cadastrado_em": "05/11/2026 18:22:03"
+  },
+  {
+    "nome": "Gustavo Cardoso",
+    "telefone": "21901462016",
+    "bairro": "Tijuca",
+    "cpf": "84934072241",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "12/11/2026 17:35:20"
+  },
+  {
+    "nome": "Isabela Oliveira",
+    "telefone": "21943520561",
+    "bairro": "Copacabana",
+    "cpf": "74833801442",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "02/11/2026 18:01:19"
+  },
+  {
+    "nome": "Michele Gomes",
+    "telefone": "21919829657",
+    "bairro": "Vila Isabel",
+    "cpf": "24920868286",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "01/11/2026 22:37:51"
+  },
+  {
+    "nome": "Igor Gomes",
+    "telefone": "21910025167",
+    "bairro": "Madureira",
+    "cpf": "80083740716",
+    "fonte": "salão",
+    "aceita_promocoes": false,
+    "cadastrado_em": "17/11/2026 20:05:42"
+  },
+  {
+    "nome": "Tiago Pereira",
+    "telefone": "21974143337",
+    "bairro": "Grajaú",
+    "cpf": "76174093115",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "21/11/2026 16:39:36"
+  },
+  {
+    "nome": "Eduardo Santos",
+    "telefone": "21970741374",
+    "bairro": "Copacabana",
+    "cpf": "84777183424",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "15/11/2026 13:52:32"
+  },
+  {
+    "nome": "Ricardo Lopes",
+    "telefone": "21963319128",
+    "bairro": "Méier",
+    "cpf": "45298415377",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "06/11/2026 12:31:43"
+  },
+  {
+    "nome": "Michele Cardoso",
+    "telefone": "21965651505",
+    "bairro": "Leblon",
+    "cpf": "56130445113",
+    "fonte": "delivery",
+    "aceita_promocoes": false,
+    "cadastrado_em": "19/11/2026 13:23:59"
+  },
+  {
+    "nome": "Quésia Lopes",
+    "telefone": "21904104234",
+    "bairro": "Vila Isabel",
+    "cpf": "68535606807",
+    "fonte": "salão",
+    "aceita_promocoes": false,
+    "cadastrado_em": "02/11/2026 18:28:39"
+  },
+  {
+    "nome": "Erick Cardoso",
+    "telefone": "21947082276",
+    "bairro": "Vila Isabel",
+    "cpf": "54444634740",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "06/11/2026 22:10:04"
+  },
+  {
+    "nome": "Henrique Vieira",
+    "telefone": "21978375762",
+    "bairro": "Ipanema",
+    "cpf": "83312581508",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "19/11/2026 15:56:01"
+  },
+  {
+    "nome": "Daniela Farias",
+    "telefone": "21966836450",
+    "bairro": "Tijuca",
+    "cpf": "74952883108",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "21/11/2026 19:27:19"
+  },
+  {
+    "nome": "Helena Santos",
+    "telefone": "21920679701",
+    "bairro": "Vila Isabel",
+    "cpf": "68773132241",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "21/11/2026 19:05:35"
+  },
+  {
+    "nome": "Erick Oliveira",
+    "telefone": "21902390424",
+    "bairro": "Leblon",
+    "cpf": "86111489321",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "20/11/2026 12:00:34"
+  },
+  {
+    "nome": "Michele Medeiros",
+    "telefone": "21945378383",
+    "bairro": "Tijuca",
+    "cpf": "06400376151",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "12/11/2026 15:31:02"
+  },
+  {
+    "nome": "Caio Monteiro",
+    "telefone": "21965630481",
+    "bairro": "Madureira",
+    "cpf": "37343373480",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "20/11/2026 19:39:11"
+  },
+  {
+    "nome": "Sabrina Farias",
+    "telefone": "21909260309",
+    "bairro": "Copacabana",
+    "cpf": "26002675140",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "06/11/2026 22:59:33"
+  },
+  {
+    "nome": "Daniela Medeiros",
+    "telefone": "21904655721",
+    "bairro": "Leblon",
+    "cpf": "01415618313",
+    "fonte": "delivery",
+    "aceita_promocoes": false,
+    "cadastrado_em": "10/11/2026 18:05:03"
+  },
+  {
+    "nome": "Caio Nascimento",
+    "telefone": "21935873557",
+    "bairro": "Madureira",
+    "cpf": "06360607131",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "03/11/2026 21:21:23"
+  },
+  {
+    "nome": "Leonardo Monteiro",
+    "telefone": "21990454409",
+    "bairro": "Méier",
+    "cpf": "10317764608",
+    "fonte": "salão",
+    "aceita_promocoes": false,
+    "cadastrado_em": "06/11/2026 12:51:59"
+  },
+  {
+    "nome": "Daniela Machado",
+    "telefone": "21929355759",
+    "bairro": "Méier",
+    "cpf": "18362361077",
+    "fonte": "whatsapp",
+    "aceita_promocoes": true,
+    "cadastrado_em": "06/11/2026 18:56:06"
+  },
+  {
+    "nome": "Rafael Lopes",
+    "telefone": "21991316772",
+    "bairro": "Tijuca",
+    "cpf": "32679381475",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "12/11/2026 16:47:16"
+  },
+  {
+    "nome": "Henrique Medeiros",
+    "telefone": "21932332493",
+    "bairro": "Barra da Tijuca",
+    "cpf": "51643883160",
+    "fonte": "delivery",
+    "aceita_promocoes": false,
+    "cadastrado_em": "04/11/2026 12:30:56"
+  },
+  {
+    "nome": "Gustavo Gomes",
+    "telefone": "21975043103",
+    "bairro": "Tijuca",
+    "cpf": "99315827902",
+    "fonte": "whatsapp",
+    "aceita_promocoes": false,
+    "cadastrado_em": "04/11/2026 22:38:45"
+  },
+  {
+    "nome": "Yasmin Correia",
+    "telefone": "21930552034",
+    "bairro": "Tijuca",
+    "cpf": "09305652905",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "16/11/2026 20:30:04"
+  },
+  {
+    "nome": "Quésia Araújo",
+    "telefone": "21968281264",
+    "bairro": "Leblon",
+    "cpf": "64460495600",
+    "fonte": "salão",
+    "aceita_promocoes": false,
+    "cadastrado_em": "12/11/2026 22:12:25"
+  },
+  {
+    "nome": "Daniela Batista",
+    "telefone": "21930626116",
+    "bairro": "Barra da Tijuca",
+    "cpf": "95722008281",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "20/11/2026 17:47:32"
+  },
+  {
+    "nome": "Cláudia Cardoso",
+    "telefone": "21954282116",
+    "bairro": "Barra da Tijuca",
+    "cpf": "73420750943",
+    "fonte": "delivery",
+    "aceita_promocoes": true,
+    "cadastrado_em": "20/11/2026 14:40:50"
+  },
+  {
+    "nome": "Helena Gomes",
+    "telefone": "21996937293",
+    "bairro": "Lapa",
+    "cpf": "06826512300",
+    "fonte": "salão",
+    "aceita_promocoes": true,
+    "cadastrado_em": "18/11/2026 22:02:42"
+  }
+]

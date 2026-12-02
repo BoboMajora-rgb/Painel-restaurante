@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Gestão & Resumo do Restaurante</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Plotly.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+  <!-- Arquivo de Dados Pré-carregados (compatível com file:// e http://) -->
+  <script src="data.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              cyan: '#0ea5e9',
+              cyanLight: '#e0f7fe',
+              emerald: '#10b981',
+              emeraldNeon: '#00e676',
+              blue: '#2563eb',
+              coral: '#f43f5e',
+              orange: '#f97316',
+            },
+            darkShell: {
+              canvas: '#0f121b',
+              sidebar: '#0b0e16',
+              card: '#181d2c',
+              cardBorder: '#2c344d',
+              muted: '#cbd5e1',
+            }
+          },
+          borderRadius: {
+            'xl': '14px',
+            '2xl': '18px',
+            '3xl': '24px',
+          },
+          boxShadow: {
+            'soft': '0 2px 12px -2px rgba(14, 165, 233, 0.08), 0 1px 3px rgba(0, 0, 0, 0.03)',
+            'card': '0 8px 24px -4px rgba(15, 23, 42, 0.04)',
+            'darkCard': '0 10px 25px rgba(0, 0, 0, 0.45)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilização para alta densidade e transições suaves */
+    body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Foco visível de alto contraste para navegação por teclado */
+    :focus-visible {
+      outline: 3px solid #0284c7 !important;
+      outline-offset: 2px !important;
+    }
+    [data-theme="dark"] :focus-visible {
+      outline: 3px solid #38bdf8 !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Acessibilidade: Redução de movimento / animações */
+    [data-a11y-motion="reduce"] *,
+    [data-a11y-motion="reduce"] *::before,
+    [data-a11y-motion="reduce"] *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Animações simples e suaves da interface */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes screenFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .kpi-card,
+    .chart-card {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:nth-child(1) { animation-delay: 0.03s; }
+    .kpi-card:nth-child(2) { animation-delay: 0.07s; }
+    .kpi-card:nth-child(3) { animation-delay: 0.11s; }
+    .kpi-card:nth-child(4) { animation-delay: 0.15s; }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    #screen-dashboard:not(.hidden),
+    #screen-clientes:not(.hidden) {
+      animation: screenFade 0.22s ease-out;
+    }
+
+    [role="dialog"]:not(.hidden) > div {
+      animation: modalPop 0.2s ease-out;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    tbody tr {
+      transition: background-color 0.15s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+
+    /* Acessibilidade: Fonte e espaçamento para dislexia / leitura fácil */
+    [data-a11y-dyslexia="true"] body {
+      font-family: Verdana, 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      letter-spacing: 0.03em;
+      word-spacing: 0.08em;
+      line-height: 1.65;
+    }
+
+    /* Acessibilidade: Destaque extra para elementos interativos */
+    [data-a11y-highlight="true"] button,
+    [data-a11y-highlight="true"] a,
+    [data-a11y-highlight="true"] select,
+    [data-a11y-highlight="true"] input {
+      text-decoration-thickness: 2px;
+      box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.45);
+    }
+    [data-a11y-highlight="true"] button:hover,
+    [data-a11y-highlight="true"] a:hover {
+      text-decoration: underline;
+    }
+
+    /* Acessibilidade: Modo Alto Contraste (Claro e Escuro) */
+    [data-a11y-contrast="high"] body {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    [data-a11y-contrast="high"] aside,
+    [data-a11y-contrast="high"] header,
+    [data-a11y-contrast="high"] nav,
+    [data-a11y-contrast="high"] .kpi-card,
+    [data-a11y-contrast="high"] .chart-card,
+    [data-a11y-contrast="high"] #screen-clientes > div,
+    [data-a11y-contrast="high"] [role="dialog"] > div {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+    }
+    [data-a11y-contrast="high"] input,
+    [data-a11y-contrast="high"] select {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+    }
+    [data-a11y-contrast="high"] .text-slate-400,
+    [data-a11y-contrast="high"] .text-slate-500,
+    [data-a11y-contrast="high"] .text-slate-600 {
+      color: #111827 !important;
+    }
+
+    [data-theme="dark"][data-a11y-contrast="high"] body {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+    }
+    [data-theme="dark"][data-a11y-contrast="high"] aside,
+    [data-theme="dark"][data-a11y-contrast="high"] header,
+    [data-theme="dark"][data-a11y-contrast="high"] nav,
+    [data-theme="dark"][data-a11y-contrast="high"] .kpi-card,
+    [data-theme="dark"][data-a11y-contrast="high"] .chart-card,
+    [data-theme="dark"][data-a11y-contrast="high"] #screen-clientes > div,
+    [data-theme="dark"][data-a11y-contrast="high"] [role="dialog"] > div,
+    [data-theme="dark"][data-a11y-contrast="high"] td.sticky,
+    [data-theme="dark"][data-a11y-contrast="high"] th.sticky {
+      background-color: #080b12 !important;
+      color: #ffffff !important;
+      border-color: #facc15 !important;
+    }
+    [data-theme="dark"][data-a11y-contrast="high"] input,
+    [data-theme="dark"][data-a11y-contrast="high"] select {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      border: 2px solid #facc15 !important;
+    }
+    [data-theme="dark"][data-a11y-contrast="high"] .dark\:text-slate-300,
+    [data-theme="dark"][data-a11y-contrast="high"] .dark\:text-slate-400 {
+      color: #ffffff !important;
+    }
+    [data-theme="dark"][data-a11y-contrast="high"] :focus-visible {
+      outline: 3px solid #facc15 !important;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+    }
+
+    [data-theme="dark"] select option {
+      background-color: #181d2c;
+      color: #f8fafc;
+    }
+    
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Estados de navegação ativa */
+    [data-theme="light"] .nav-active {
+      background: #e0f2fe;
+      color: #0284c7;
+      font-weight: 700;
+      border-left: 4px solid #0284c7;
+    }
+    [data-theme="dark"] .nav-active {
+      background: rgba(0, 230, 118, 0.14);
+      color: #4ade80;
+      font-weight: 700;
+      border-left: 4px solid #00e676;
+    }
+
+    /* Mobile bottom bar active item */
+    [data-theme="light"] .mobile-nav-active {
+      color: #0284c7;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .mobile-nav-active {
+      color: #4ade80;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="bg-[#f0f9ff] text-slate-800 dark:bg-[#0f121b] dark:text-slate-100 antialiased font-sans min-h-screen flex flex-col md:flex-row pb-16 md:pb-0">
+
+  <!-- Link de salto rápido para leitores de tela e teclado -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-sky-600 focus:text-white focus:text-xs focus:font-bold focus:shadow-xl">
+    Pular para o conteúdo principal
+  </a>
+
+  <!-- Região viva para anúncios dinâmicos em leitores de tela -->
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ========================================================================= -->
+  <!-- SIDEBAR (DESKTOP - APENAS AS 2 TELAS CONFORME SPEC.MD) -->
+  <!-- ========================================================================= -->
+  <aside id="desktop-sidebar" aria-label="Barra lateral de navegação" class="hidden md:flex flex-col justify-between w-64 bg-white dark:bg-[#0b0e16] border-r border-slate-200/90 dark:border-[#262d42] p-5 transition-colors duration-300 z-30 shrink-0 select-none dark:text-slate-100">
+    <div>
+      <!-- Brand Header -->
+      <div class="flex items-center gap-3 mb-8 px-2">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-emerald-400 flex items-center justify-center text-white font-bold shadow-md shadow-sky-500/20" aria-hidden="true">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-base tracking-tight block text-slate-900 dark:text-white leading-none">GourmetControl</span>
+          <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-300 uppercase tracking-wider">Gestão Gastronômica</span>
+        </div>
+      </div>
+
+      <!-- Menu Principal (APENAS 2 TELAS) -->
+      <nav aria-label="Módulos do sistema" class="space-y-1.5">
+        <p class="text-[10px] font-bold text-slate-400 dark:text-slate-300 uppercase tracking-widest px-3 mb-2">Módulos do Sistema</p>
+
+        <!-- Botão Tela 1: Resumo do Restaurante -->
+        <button onclick="switchScreen('dashboard')" id="nav-btn-dashboard" aria-current="page" class="nav-active w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs transition-all text-left">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+          </svg>
+          <span class="flex-1 font-semibold">Resumo do Restaurante</span>
+          <span class="text-[10px] bg-sky-100 text-sky-700 dark:bg-emerald-500/20 dark:text-emerald-300 px-1.5 py-0.5 rounded-full font-bold">Início</span>
+        </button>
+
+        <!-- Botão Tela 2: Gestão de Clientes -->
+        <button onclick="switchScreen('clientes')" id="nav-btn-clientes" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-200 dark:hover:text-white dark:hover:bg-[#1a2033] text-xs transition-all text-left">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span class="flex-1 font-semibold">Gestão de Clientes</span>
+          <span id="sidebar-count-clientes" class="text-[10px] bg-slate-100 text-slate-600 dark:bg-[#1e2538] dark:text-slate-200 px-2 py-0.5 rounded-full font-bold">70</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Rodapé da Barra Lateral: Acessibilidade, Tema e Perfil -->
+    <div class="pt-4 border-t border-slate-100 dark:border-[#242b40] space-y-2.5">
+      <!-- Botão de Acessibilidade -->
+      <button onclick="openModalA11y(this)" id="a11y-trigger-sidebar" aria-haspopup="dialog" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-sky-200/80 bg-sky-50/70 hover:bg-sky-100 text-xs font-semibold text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:hover:bg-sky-500/20 dark:text-sky-200 transition-all">
+        <span class="flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 9h14M12 9v5m0 0l-3 6m3-6l3 6"/>
+          </svg>
+          <span>Acessibilidade</span>
+        </span>
+        <span class="text-[10px] uppercase font-bold text-sky-700 dark:text-sky-300">Alt+A</span>
+      </button>
+
+      <!-- Botão de Tema -->
+      <button onclick="toggleTheme()" id="theme-btn-desktop" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 dark:border-[#323b57] dark:bg-[#171c2b] dark:hover:bg-[#22293e] dark:text-slate-100 transition-all">
+        <span class="flex items-center gap-2">
+          <span id="theme-icon-desktop" aria-hidden="true">🌙</span>
+          <span id="theme-label-desktop">Modo Escuro</span>
+        </span>
+        <span class="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-300">Tema</span>
+      </button>
+
+      <!-- Perfil do Usuário -->
+      <div class="flex items-center gap-3 px-2 pt-1">
+        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 dark:bg-[#1f273d] dark:text-sky-300 font-bold flex items-center justify-center text-xs ring-2 ring-sky-500/30 dark:ring-sky-400/40" aria-hidden="true">
+          GR
+        </div>
+        <div class="text-xs flex-1 min-w-0">
+          <p class="font-bold text-slate-900 dark:text-white truncate">Gerente Geral</p>
+          <p class="text-[10px] text-slate-400 dark:text-slate-300 truncate">gerencia@restaurante.com</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================= -->
+  <!-- MOBILE TOP BAR (APENAS DISPOSITIVOS MÓVEIS) -->
+  <!-- ========================================================================= -->
+  <header class="md:hidden bg-white/95 dark:bg-[#0d1019]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#262d42] sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500 to-emerald-400 flex items-center justify-center text-white font-bold text-sm shadow-sm" aria-hidden="true">
+        GC
+      </div>
+      <div>
+        <h1 class="text-sm font-extrabold text-slate-900 dark:text-white leading-tight">GourmetControl</h1>
+        <p id="mobile-screen-title" class="text-[10px] font-semibold text-sky-600 dark:text-sky-300">Resumo Operacional</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <!-- Botão de Acessibilidade Mobile -->
+      <button onclick="openModalA11y(this)" id="a11y-trigger-mobile" aria-label="Abrir opções de acessibilidade" aria-haspopup="dialog" class="p-2 rounded-xl bg-sky-50 text-sky-700 text-xs hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 border border-sky-200/70 dark:border-sky-500/30 transition-colors" title="Acessibilidade">
+        <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="5" r="2"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 9h14M12 9v5m0 0l-3 6m3-6l3 6"/>
+        </svg>
+      </button>
+      <!-- Botão de Tema Mobile -->
+      <button onclick="toggleTheme()" id="theme-btn-mobile" aria-label="Alternar tema claro ou escuro" class="p-2 rounded-xl bg-slate-100 text-slate-600 text-xs hover:bg-slate-200 dark:bg-[#1a2033] dark:text-slate-100 dark:hover:bg-[#262f4a] dark:border dark:border-[#323b57] transition-colors" title="Alternar Tema">
+        <span id="theme-icon-mobile" aria-hidden="true">🌙</span>
+      </button>
+      <!-- Ação Rápida: Novo Cliente -->
+      <button onclick="openModalAddClient(this)" class="flex items-center gap-1 bg-sky-500 hover:bg-sky-600 text-white dark:bg-sky-400 dark:hover:bg-sky-300 dark:text-slate-950 px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+        <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>Cliente</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- CONTEÚDO PRINCIPAL (COMUTAÇÃO DINÂMICA ENTRE AS DUAS TELAS) -->
+  <!-- ========================================================================= -->
+  <main id="main-content" tabindex="-1" class="flex-1 flex flex-col min-w-0 overflow-y-auto outline-none">
+
+    <!-- TOP HEADER BAR DESKTOP -->
+    <header class="hidden md:flex h-16 bg-white/80 dark:bg-[#0f131f]/90 backdrop-blur-md sticky top-0 z-20 border-b border-slate-200/80 dark:border-[#262d42] px-8 items-center justify-between">
+      <div class="flex items-center gap-4">
+        <h2 id="desktop-page-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Resumo do Restaurante</h2>
+        <span class="text-xs bg-slate-100 text-slate-500 dark:bg-[#1d2336] dark:text-slate-200 dark:border dark:border-[#2e3650] px-2.5 py-0.5 rounded-full font-medium">Novembro / 2026</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <!-- Status de Sincronização -->
+        <div class="flex items-center gap-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 px-3 py-1 rounded-xl text-xs font-semibold border border-emerald-200/60 dark:border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+          <span>Bases Integradas (160 pedidos • 70 clientes)</span>
+        </div>
+
+        <!-- Leitura em Voz Alta Rápida -->
+        <button onclick="speakPageSummary()" aria-label="Ouvir resumo da tela atual" title="Ouvir resumo da tela atual" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 dark:border-[#323b57] dark:bg-[#171c2b] dark:hover:bg-[#22293e] dark:text-slate-100 text-xs font-semibold transition-all">
+          <span aria-hidden="true">🔊</span>
+          <span class="hidden xl:inline">Ouvir</span>
+        </button>
+
+        <!-- Botão Acessibilidade Header -->
+        <button onclick="openModalA11y(this)" id="a11y-trigger-desktop" aria-haspopup="dialog" aria-label="Abrir painel de acessibilidade (Alt+A)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 dark:text-sky-200 text-xs font-bold transition-all">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 9h14M12 9v5m0 0l-3 6m3-6l3 6"/>
+          </svg>
+          <span>Acessibilidade</span>
+          <span id="a11y-active-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400" aria-hidden="true"></span>
+        </button>
+
+        <!-- Botão Novo Cliente -->
+        <button onclick="openModalAddClient(this)" class="flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 text-white dark:bg-sky-400 dark:hover:bg-sky-300 dark:text-slate-950 px-3.5 py-2 rounded-xl text-xs font-bold shadow-md shadow-sky-500/20 transition-all">
+          <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Novo Cliente</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="p-3 sm:p-5 md:p-6 space-y-6 max-w-[1400px] mx-auto w-full">
+
+      <!-- ======================================================================= -->
+      <!-- TELA 1: RESUMO DO RESTAURANTE (TELA INICIAL) -->
+      <!-- ======================================================================= -->
+      <section id="screen-dashboard" class="space-y-6">
+
+        <!-- Top Banner & Período -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-sky-500/10 via-emerald-500/5 to-transparent dark:from-sky-500/15 dark:via-emerald-500/10 dark:to-[#181d2c] p-4 sm:p-5 rounded-2xl border border-sky-100 dark:border-[#2c344d]">
+          <div>
+            <span class="text-[11px] font-bold text-sky-600 dark:text-sky-300 uppercase tracking-wider">Painel Executivo em Tempo Real</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Desempenho Geral do Restaurante</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5">Indicadores consolidados a partir de <strong class="font-semibold text-slate-700 dark:text-white">pedidos.json</strong> e <strong class="font-semibold text-slate-700 dark:text-white">clientes .json</strong></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-[#1a1f30] border border-slate-200 dark:border-[#323b57] text-slate-700 dark:text-slate-100 shadow-sm">
+              📅 01/11/2026 - 22/11/2026
+            </span>
+          </div>
+        </div>
+
+        <!-- GRID DE 4 KPIS ESSENCIAIS (REQUISITOS DA SPEC.MD) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          
+          <!-- KPI 1: Faturamento Total -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Faturamento Total</span>
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border dark:border-emerald-500/25 flex items-center justify-center font-bold">
+                R$
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-faturamento">R$ 13.455,70</div>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300">
+                <span>Subtotal: R$ 13.028,00</span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-bold">Taxas: R$ 427,70</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Número de Pedidos -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Total de Pedidos</span>
+              <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300 dark:border dark:border-sky-500/25 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-baseline justify-between">
+                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-pedidos">160</span>
+                <span class="text-xs bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 px-2 py-0.5 rounded-full font-bold">100% Concluídos</span>
+              </div>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300">
+                <span>Média: ~7.3 pedidos/dia</span>
+                <span class="text-sky-600 dark:text-sky-300 font-semibold">22 dias ativos</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 3: Ticket Médio -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Ticket Médio</span>
+              <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300 dark:border dark:border-amber-500/25 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-baseline justify-between">
+                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-ticket">R$ 84,10</span>
+                <span class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">+4.8% ↑</span>
+              </div>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300">
+                <span>Faixa: R$ 17,60 - R$ 214,00</span>
+                <span class="text-amber-600 dark:text-amber-300 font-semibold">Por Pedido</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 4: Total de Clientes Cadastrados -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Clientes Cadastrados</span>
+              <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-300 dark:border dark:border-purple-500/25 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-baseline justify-between">
+                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-clientes">70</span>
+                <button onclick="switchScreen('clientes')" class="text-xs text-sky-600 dark:text-sky-300 font-bold hover:underline">Ver Tabela →</button>
+              </div>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300">
+                <span>20 com pedidos ativos</span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-semibold">74% aceitam promos</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- FAIXA DE 4 CARDS DE ESTATÍSTICA DOS PEDIDOS (/api/vendas/resumo) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+
+          <!-- Estatística 1: Ticket médio -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Ticket médio</span>
+              <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300 dark:border dark:border-sky-500/25 flex items-center justify-center font-bold text-xs">
+                Méd
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="stat-ticket-medio">—</div>
+              <p class="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300">
+                Valor médio gasto em cada pedido.
+              </p>
+            </div>
+          </div>
+
+          <!-- Estatística 2: Pedido típico (mediana) -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Pedido típico (mediana)</span>
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border dark:border-emerald-500/25 flex items-center justify-center font-bold text-xs">
+                50%
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="stat-mediana">—</div>
+              <p class="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300">
+                Metade dos pedidos fica abaixo deste valor.
+              </p>
+            </div>
+          </div>
+
+          <!-- Estatística 3: Pedido grande (percentil 90) -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Pedido grande (percentil 90)</span>
+              <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300 dark:border dark:border-amber-500/25 flex items-center justify-center font-bold text-xs">
+                P90
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="stat-p90">—</div>
+              <p class="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300">
+                Apenas 10% dos pedidos superam este valor.
+              </p>
+            </div>
+          </div>
+
+          <!-- Estatística 4: Variação (desvio padrão) -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Variação (desvio padrão)</span>
+              <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-300 dark:border dark:border-purple-500/25 flex items-center justify-center font-bold text-xs">
+                ±
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="stat-desvio-padrao">—</div>
+              <p class="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300">
+                Quanto o valor dos pedidos costuma variar.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- FAIXA DE 3 CARDS DE KPI: TAXAS E ENTREGAS GRÁTIS (/api/vendas/taxas) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+
+          <!-- KPI Taxa 1: Taxa de Entrega (Delivery) -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Taxa de Entrega (Delivery)</span>
+              <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300 dark:border dark:border-sky-500/25 flex items-center justify-center font-bold text-xs">
+                🛵
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-taxa-entrega">—</div>
+              <p class="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300" id="kpi-taxa-entrega-desc">
+                Total arrecadado em taxas de entrega.
+              </p>
+            </div>
+          </div>
+
+          <!-- KPI Taxa 2: Taxa de Serviço (Mesa) -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Taxa de Serviço (Mesa)</span>
+              <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300 dark:border dark:border-amber-500/25 flex items-center justify-center font-bold text-xs">
+                🍽️
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-taxa-servico">—</div>
+              <p class="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300" id="kpi-taxa-servico-desc">
+                Total arrecadado em taxa de serviço nas mesas.
+              </p>
+            </div>
+          </div>
+
+          <!-- KPI Taxa 3: Entregas Grátis -->
+          <div class="kpi-card bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft hover:shadow-md transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Entregas Grátis</span>
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border dark:border-emerald-500/25 flex items-center justify-center font-bold text-xs">
+                🎁
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="kpi-entrega-gratis">—</div>
+              <p class="mt-2 pt-2 border-t border-slate-100 dark:border-[#2a3148] text-[11px] text-slate-400 dark:text-slate-300" id="kpi-entrega-gratis-desc">
+                Pedidos delivery sem cobrança de frete.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SEÇÃO COMPACTA DE GRÁFICOS PLOTLY (2 COLUNAS) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+
+          <!-- CARD PLOTLY: TAXAS ARRECADADAS (/api/graficos/taxas) -->
+          <div class="chart-card bg-white dark:bg-[#181d2c] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft flex flex-col justify-between transition-all duration-300">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h4 class="font-extrabold text-slate-900 dark:text-white text-sm">Taxas Arrecadadas</h4>
+                <p class="text-[11px] text-slate-400 dark:text-slate-300">Entrega (Delivery) vs. Serviço (Mesa)</p>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">Plotly</span>
+            </div>
+            <div id="graficoTaxasArrecadadas" class="h-48 sm:h-52 w-full">
+              <div class="h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-300">Carregando gráfico...</div>
+            </div>
+          </div>
+
+          <!-- CARD PLOTLY: FATURAMENTO POR UNIDADE (/api/graficos/faturamento-unidade) -->
+          <div class="chart-card bg-white dark:bg-[#181d2c] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft flex flex-col justify-between transition-all duration-300">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h4 class="font-extrabold text-slate-900 dark:text-white text-sm">Faturamento por Unidade</h4>
+                <p class="text-[11px] text-slate-400 dark:text-slate-300">Comparativo por loja (Pandas + Plotly)</p>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">Plotly</span>
+            </div>
+            <div id="graficoFaturamentoUnidade" class="h-48 sm:h-52 w-full">
+              <div class="h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-300">Carregando gráfico...</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SEÇÃO DE GRÁFICOS VISUAIS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          
+          <!-- Gráfico 1: Evolução Diária de Faturamento -->
+          <div class="chart-card bg-white dark:bg-[#181d2c] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft lg:col-span-2 flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h4 class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Evolução Diária de Vendas (Novembro/2026)</h4>
+                <p class="text-xs text-slate-400 dark:text-slate-300">Faturamento apurado dia a dia nos 22 dias registrados</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-semibold">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500 dark:bg-sky-400"></span>
+                <span class="text-slate-600 dark:text-slate-200">Faturamento Diário (R$)</span>
+              </div>
+            </div>
+            <div class="h-64 sm:h-72 w-full">
+              <canvas id="dailyRevenueChart" role="img" aria-label="Gráfico de linha com evolução diária de faturamento em novembro de 2026"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico 2: Pedidos por Canal de Atendimento (Tipo) -->
+          <div class="chart-card bg-white dark:bg-[#181d2c] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h4 class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Canais de Atendimento</h4>
+                <p class="text-xs text-slate-400 dark:text-slate-300">Mesa, Delivery e Balcão</p>
+              </div>
+            </div>
+            <div class="h-48 sm:h-52 relative flex items-center justify-center my-auto">
+              <canvas id="channelDonutChart" role="img" aria-label="Gráfico de rosca com distribuição de pedidos por canal: Mesa, Delivery e Balcão"></canvas>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-[#2a3148] grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-slate-50 dark:bg-[#121624] dark:border dark:border-[#2a3148] p-2 rounded-xl">
+                <span class="block text-[10px] text-slate-400 dark:text-slate-300 font-bold uppercase">Mesa</span>
+                <span class="font-extrabold text-slate-800 dark:text-white text-sm">59</span>
+                <span class="block text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">36.9%</span>
+              </div>
+              <div class="bg-slate-50 dark:bg-[#121624] dark:border dark:border-[#2a3148] p-2 rounded-xl">
+                <span class="block text-[10px] text-slate-400 dark:text-slate-300 font-bold uppercase">Delivery</span>
+                <span class="font-extrabold text-slate-800 dark:text-white text-sm">57</span>
+                <span class="block text-[10px] text-sky-600 dark:text-sky-300 font-medium">35.6%</span>
+              </div>
+              <div class="bg-slate-50 dark:bg-[#121624] dark:border dark:border-[#2a3148] p-2 rounded-xl">
+                <span class="block text-[10px] text-slate-400 dark:text-slate-300 font-bold uppercase">Balcão</span>
+                <span class="font-extrabold text-slate-800 dark:text-white text-sm">44</span>
+                <span class="block text-[10px] text-amber-600 dark:text-amber-300 font-medium">27.5%</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SEGUNDA LINHA: FATURAMENTO POR UNIDADE E TOP ITENS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          
+          <!-- Gráfico 3: Faturamento por Unidade -->
+          <div class="chart-card bg-white dark:bg-[#181d2c] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h4 class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Faturamento por Unidade do Restaurante</h4>
+                <p class="text-xs text-slate-400 dark:text-slate-300">Total vendido em cada polo gastronômico</p>
+              </div>
+            </div>
+            <div class="h-60 w-full">
+              <canvas id="unitBarChart" role="img" aria-label="Gráfico de barras com faturamento por unidade do restaurante"></canvas>
+            </div>
+          </div>
+
+          <!-- Top 5 Itens Mais Pedidos -->
+          <div class="chart-card bg-white dark:bg-[#181d2c] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h4 class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Top 5 Itens Mais Pedidos</h4>
+                <p class="text-xs text-slate-400 dark:text-slate-300">Ranking por volume de unidades</p>
+              </div>
+              <span class="text-xs bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 px-2 py-0.5 rounded-full font-bold">Cardápio</span>
+            </div>
+
+            <div class="space-y-3 my-auto" id="top-items-container">
+              <!-- Preenchido dinamicamente via JS -->
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-[#2a3148] flex items-center justify-between text-xs text-slate-400 dark:text-slate-300">
+              <span>Total de itens computados</span>
+              <span class="font-bold text-slate-700 dark:text-white">12 opções no cardápio</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TABELA DE ÚLTIMOS PEDIDOS OPERACIONAIS -->
+        <div class="chart-card bg-white dark:bg-[#181d2c] rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-[#2a3148] flex items-center justify-between">
+            <div>
+              <h4 class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Últimos Pedidos Registrados</h4>
+              <p class="text-xs text-slate-400 dark:text-slate-300">Visualização em tempo real das comandas recentes</p>
+            </div>
+            <span class="text-xs font-semibold text-sky-600 bg-sky-50 dark:text-sky-300 dark:bg-sky-500/20 px-2.5 py-1 rounded-xl">160 no Histórico</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+              <thead class="bg-slate-50/80 dark:bg-[#121624] border-b border-slate-100 dark:border-[#2a3148] text-slate-400 dark:text-slate-300 uppercase tracking-wider font-bold text-[10px]">
+                <tr>
+                  <th class="py-2.5 px-4">ID</th>
+                  <th class="py-2.5 px-4">Cliente (CPF)</th>
+                  <th class="py-2.5 px-4">Unidade</th>
+                  <th class="py-2.5 px-4">Tipo</th>
+                  <th class="py-2.5 px-4">Itens Principais</th>
+                  <th class="py-2.5 px-4">Total</th>
+                  <th class="py-2.5 px-4 text-right">Data/Hora</th>
+                </tr>
+              </thead>
+              <tbody id="recent-orders-table-body" class="divide-y divide-slate-100 dark:divide-[#262d44] text-slate-700 dark:text-slate-200">
+                <!-- Populado dinamicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CARD TOP 10 CLIENTES (/api/vendas/ranking) -->
+        <div class="chart-card bg-white dark:bg-[#181d2c] rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-[#2a3148] flex items-center justify-between">
+            <div>
+              <h4 class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Top 10 Clientes</h4>
+              <p class="text-xs text-slate-400 dark:text-slate-300">Clientes com maior gasto total acumulado</p>
+            </div>
+            <span class="text-xs font-semibold text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/20 px-2.5 py-1 rounded-xl">Ranking</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+              <thead class="bg-slate-50/80 dark:bg-[#121624] border-b border-slate-100 dark:border-[#2a3148] text-slate-400 dark:text-slate-300 uppercase tracking-wider font-bold text-[10px]">
+                <tr>
+                  <th class="py-2.5 px-4">Posição</th>
+                  <th class="py-2.5 px-4">Nome</th>
+                  <th class="py-2.5 px-4">Bairro</th>
+                  <th class="py-2.5 px-4">Pedidos</th>
+                  <th class="py-2.5 px-4">Gasto total (R$)</th>
+                  <th class="py-2.5 px-4 text-right">Nível</th>
+                </tr>
+              </thead>
+              <tbody id="ranking-clientes-body" class="divide-y divide-slate-100 dark:divide-[#262d44] text-slate-700 dark:text-slate-200">
+                <tr>
+                  <td colspan="6" class="py-6 px-4 text-center text-slate-400 dark:text-slate-300">Carregando ranking...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ======================================================================= -->
+      <!-- TELA 2: GESTÃO DE CLIENTES (CONFORME SPEC.MD) -->
+      <!-- ======================================================================= -->
+      <section id="screen-clientes" class="hidden space-y-6">
+        
+        <!-- Header da Tela de Clientes -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#181d2c] p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Gestão de Clientes</h3>
+              <span id="clientes-total-badge" class="bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300 text-xs px-2.5 py-0.5 rounded-full font-bold">70 Cadastrados</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-300 mt-1">Tabela única para listar, consultar, adicionar, editar e excluir clientes com filtros em tempo real.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportClientesJSON()" class="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-[#23293e] dark:hover:bg-[#2d354f] dark:text-slate-100 dark:border dark:border-[#343d59] rounded-xl text-xs font-semibold transition-all">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Exportar JSON</span>
+            </button>
+            <button onclick="openModalAddClient()" class="flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 text-white dark:bg-sky-400 dark:hover:bg-sky-300 dark:text-slate-950 px-4 py-2 rounded-xl text-xs font-bold shadow-md shadow-sky-500/20 transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Adicionar Cliente</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PAINEL DE FILTROS DE ALTA DENSIDADE (NOME, TELEFONE, CPF, BAIRRO, FONTE, PROMO) -->
+        <div class="bg-white dark:bg-[#181d2c] p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#2a3148]">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+              Filtros Avançados de Busca
+            </span>
+            <button onclick="clearAllFilters()" class="text-[11px] font-semibold text-rose-500 dark:text-rose-400 hover:underline">
+              Limpar Todos os Filtros
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            
+            <!-- 1. Busca por Nome -->
+            <div>
+              <label for="filter-nome" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-200 mb-1">Buscar por Nome:</label>
+              <div class="relative">
+                <input type="text" id="filter-nome" placeholder="Ex: Joelson, Mariana..." 
+                  class="w-full pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 dark:placeholder:text-slate-400 rounded-xl text-xs outline-none focus:border-sky-500 focus:bg-white dark:focus:border-sky-400 dark:focus:bg-[#161b2c] transition-all">
+                <span aria-hidden="true" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-300 text-[10px]">🔤</span>
+              </div>
+            </div>
+
+            <!-- 2. Busca por Telefone -->
+            <div>
+              <label for="filter-telefone" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-200 mb-1">Buscar por Telefone:</label>
+              <div class="relative">
+                <input type="text" id="filter-telefone" placeholder="Ex: 21990002222..." 
+                  class="w-full pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 dark:placeholder:text-slate-400 rounded-xl text-xs outline-none focus:border-sky-500 focus:bg-white dark:focus:border-sky-400 dark:focus:bg-[#161b2c] transition-all">
+                <span aria-hidden="true" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-300 text-[10px]">📞</span>
+              </div>
+            </div>
+
+            <!-- 3. Busca por CPF -->
+            <div>
+              <label for="filter-cpf" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-200 mb-1">Buscar por CPF:</label>
+              <div class="relative">
+                <input type="text" id="filter-cpf" placeholder="Ex: 13240183722..." 
+                  class="w-full pl-3 pr-8 py-2 bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 dark:placeholder:text-slate-400 rounded-xl text-xs outline-none focus:border-sky-500 focus:bg-white dark:focus:border-sky-400 dark:focus:bg-[#161b2c] transition-all">
+                <span aria-hidden="true" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-300 text-[10px]">🪪</span>
+              </div>
+            </div>
+
+            <!-- 4. Filtro por Bairro -->
+            <div>
+              <label for="filter-bairro" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-200 mb-1">Filtrar por Bairro:</label>
+              <select id="filter-bairro" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 text-slate-900 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 rounded-xl text-xs outline-none focus:border-sky-500 dark:focus:border-sky-400">
+                <option value="">Todos os Bairros (13)</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+            <!-- 5. Filtro por Fonte -->
+            <div>
+              <label for="filter-fonte" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-200 mb-1">Canal de Origem (Fonte):</label>
+              <select id="filter-fonte" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 text-slate-900 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 rounded-xl text-xs outline-none focus:border-sky-500 dark:focus:border-sky-400">
+                <option value="">Todas as Fontes</option>
+                <option value="salão">Salão</option>
+                <option value="delivery">Delivery</option>
+                <option value="whatsapp">WhatsApp</option>
+              </select>
+            </div>
+
+            <!-- 6. Filtro por Promoções -->
+            <div>
+              <label for="filter-promo" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-200 mb-1">Aceita Promoções:</label>
+              <select id="filter-promo" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 text-slate-900 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 rounded-xl text-xs outline-none focus:border-sky-500 dark:focus:border-sky-400">
+                <option value="">Todos</option>
+                <option value="sim">Sim (Aceita)</option>
+                <option value="nao">Não (Recusa)</option>
+              </select>
+            </div>
+
+            <!-- 7. Densidade / Itens por Página -->
+            <div>
+              <label for="page-size-select" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-200 mb-1">Itens por Página:</label>
+              <select id="page-size-select" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 text-slate-900 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 rounded-xl text-xs outline-none focus:border-sky-500 dark:focus:border-sky-400">
+                <option value="10">10 clientes por página</option>
+                <option value="25" selected>25 clientes por página</option>
+                <option value="50">50 clientes por página</option>
+                <option value="all">Exibir Todos (70)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABELA DE CLIENTES DE ALTA DENSIDADE (RESPONSIVA) -->
+        <div class="bg-white dark:bg-[#181d2c] rounded-2xl border border-slate-200/80 dark:border-[#2c344d] shadow-soft overflow-hidden">
+          
+          <div class="p-3 sm:p-4 bg-slate-50/70 dark:bg-[#131724] border-b border-slate-100 dark:border-[#2a3148] flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700 dark:text-slate-100">Listagem Completa</span>
+              <span id="filtered-count-badge" class="bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 font-bold px-2 py-0.5 rounded-full text-[11px]">70 encontrados</span>
+            </div>
+            <span class="text-slate-400 dark:text-slate-300 text-[11px]">Dica: clique em <strong class="dark:text-white">👁️ Visualizar</strong> para ver os pedidos do cliente</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+              <thead class="bg-slate-50/95 dark:bg-[#121624] border-b border-slate-200/70 dark:border-[#2a3148] text-slate-500 dark:text-slate-300 uppercase tracking-wider font-bold text-[10px]">
+                <tr>
+                  <th class="py-3 px-2.5 xl:px-3">Cliente</th>
+                  <th class="py-3 px-2.5 xl:px-3">CPF</th>
+                  <th class="py-3 px-2.5 xl:px-3">Telefone</th>
+                  <th class="py-3 px-2.5 xl:px-3">Bairro</th>
+                  <th class="py-3 px-2.5 xl:px-3">Origem</th>
+                  <th class="py-3 px-2.5 xl:px-3">Promoções</th>
+                  <th class="py-3 px-2.5 xl:px-3">Cadastro</th>
+                  <th class="py-3 px-3 sm:px-4 text-center sticky right-0 z-10 bg-slate-50 dark:bg-[#121624] border-l border-slate-200/70 dark:border-[#2a3148] shadow-[-6px_0_12px_-6px_rgba(15,23,42,0.08)] dark:shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.45)]">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="clients-table-body" class="divide-y divide-slate-100 dark:divide-[#262d44] text-slate-700 dark:text-slate-200">
+                <!-- Linhas inseridas via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Paginação -->
+          <div class="p-3 sm:p-4 bg-slate-50/50 dark:bg-[#131724] border-t border-slate-100 dark:border-[#2a3148] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-300">
+            <div id="pagination-info">
+              Mostrando <span class="font-bold text-slate-800 dark:text-white">1</span> a <span class="font-bold text-slate-800 dark:text-white">25</span> de <span class="font-bold text-slate-800 dark:text-white">70</span> registros
+            </div>
+
+            <div class="flex items-center gap-1.5" id="pagination-controls">
+              <!-- Botões gerados via JS -->
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- MOBILE BOTTOM BAR (NAVEGAÇÃO RÁPIDA ENTRE AS 2 TELAS) -->
+  <!-- ========================================================================= -->
+  <nav aria-label="Navegação inferior móvel" class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white/95 dark:bg-[#0b0e16]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-[#262d42] flex items-center justify-around z-40 px-2 shadow-lg">
+    
+    <!-- Botão 1: Resumo -->
+    <button onclick="switchScreen('dashboard')" id="mobile-nav-dashboard" aria-current="page" class="mobile-nav-active flex flex-col items-center justify-center flex-1 py-1 transition-colors">
+      <svg class="w-5 h-5 mb-0.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+      </svg>
+      <span class="text-[11px] font-semibold">Resumo</span>
+    </button>
+
+    <!-- Botão 2: Clientes -->
+    <button onclick="switchScreen('clientes')" id="mobile-nav-clientes" class="flex flex-col items-center justify-center flex-1 py-1 text-slate-500 dark:text-slate-300 dark:hover:text-white transition-colors relative">
+      <svg class="w-5 h-5 mb-0.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+      </svg>
+      <span class="text-[11px] font-semibold">Clientes</span>
+      <span id="mobile-badge-clientes" aria-hidden="true" class="absolute top-1 right-1/4 w-2 h-2 rounded-full bg-sky-500 dark:bg-sky-400"></span>
+    </button>
+
+  </nav>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: VISUALIZAR CLIENTE (COM HISTÓRICO DE PEDIDOS) -->
+  <!-- ========================================================================= -->
+  <div id="modal-view-client" role="dialog" aria-modal="true" aria-labelledby="modal-view-name" aria-hidden="true" class="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-white dark:bg-[#181d2c] dark:border dark:border-[#2e3650] rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-200 overflow-hidden">
+      
+      <!-- Header do Modal -->
+      <div class="p-5 border-b border-slate-100 dark:border-[#2a3148] flex items-center justify-between bg-slate-50/60 dark:bg-[#131724]">
+        <div class="flex items-center gap-3">
+          <div id="modal-view-avatar" aria-hidden="true" class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 font-extrabold flex items-center justify-center text-base">
+            CL
+          </div>
+          <div>
+            <h3 id="modal-view-name" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight">Nome do Cliente</h3>
+            <p id="modal-view-cpf" class="text-xs text-slate-400 dark:text-slate-300 font-mono">CPF: 000.000.000-00</p>
+          </div>
+        </div>
+        <button onclick="closeModalView()" aria-label="Fechar janela de detalhes do cliente" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-[#23293e] transition-colors">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Corpo do Modal -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs">
+        
+        <!-- Grid de Dados Cadastrais -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-[#121624] p-4 rounded-2xl border border-slate-200/60 dark:border-[#2a3148]">
+          <div>
+            <span class="block text-[10px] text-slate-400 dark:text-slate-300 uppercase font-bold">Telefone</span>
+            <span id="modal-view-phone" class="font-semibold text-slate-800 dark:text-slate-100 text-xs">--</span>
+          </div>
+          <div>
+            <span class="block text-[10px] text-slate-400 dark:text-slate-300 uppercase font-bold">Bairro</span>
+            <span id="modal-view-bairro" class="font-semibold text-slate-800 dark:text-slate-100 text-xs">--</span>
+          </div>
+          <div>
+            <span class="block text-[10px] text-slate-400 dark:text-slate-300 uppercase font-bold">Origem (Fonte)</span>
+            <span id="modal-view-fonte" class="font-semibold text-slate-800 dark:text-slate-100 text-xs">--</span>
+          </div>
+          <div>
+            <span class="block text-[10px] text-slate-400 dark:text-slate-300 uppercase font-bold">Promoções</span>
+            <span id="modal-view-promo" class="font-semibold text-xs">--</span>
+          </div>
+        </div>
+
+        <!-- Resumo de Compras do Cliente -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-wider">Histórico de Pedidos no Restaurante</h4>
+            <span id="modal-view-order-count" class="bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 font-bold px-2 py-0.5 rounded-full text-[10px]">0 pedidos</span>
+          </div>
+
+          <div id="modal-view-orders-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <!-- Populado dinamicamente -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer do Modal -->
+      <div class="p-4 border-t border-slate-100 dark:border-[#2a3148] flex items-center justify-between gap-2 bg-slate-50/50 dark:bg-[#131724]">
+        <button onclick="speakClientSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 dark:text-sky-200 dark:border-sky-500/30 font-bold rounded-xl text-xs transition-all">
+          <span aria-hidden="true">🔊</span>
+          <span>Ouvir Ficha</span>
+        </button>
+        <button onclick="closeModalView()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 dark:bg-[#23293e] dark:hover:bg-[#2d354f] dark:text-slate-100 font-bold rounded-xl text-xs transition-all">
+          Fechar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: ADICIONAR / EDITAR CLIENTE -->
+  <!-- ========================================================================= -->
+  <div id="modal-form-client" role="dialog" aria-modal="true" aria-labelledby="modal-form-title" aria-hidden="true" class="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-white dark:bg-[#181d2c] dark:border dark:border-[#2e3650] rounded-3xl max-w-lg w-full shadow-2xl transform scale-95 transition-transform duration-200 overflow-hidden">
+      
+      <div class="p-5 border-b border-slate-100 dark:border-[#2a3148] bg-slate-50/50 dark:bg-[#131724] flex items-center justify-between">
+        <div>
+          <h3 id="modal-form-title" class="font-extrabold text-lg text-slate-900 dark:text-white">Cadastrar Novo Cliente</h3>
+          <p class="text-xs text-slate-400 dark:text-slate-300">Preencha os campos obrigatórios para salvar na base</p>
+        </div>
+        <button onclick="closeModalForm()" aria-label="Fechar janela de cadastro de cliente" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-[#23293e]">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="client-form" onsubmit="handleSaveClient(event)" class="p-5 sm:p-6 space-y-4 text-xs">
+        <input type="hidden" id="form-edit-index" value="-1">
+
+        <div>
+          <label for="form-name" class="block font-semibold text-slate-700 dark:text-slate-200 mb-1">Nome Completo *</label>
+          <input type="text" id="form-name" required placeholder="Ex: Roberto Carlos Pereira" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 dark:placeholder:text-slate-400 rounded-xl text-xs outline-none focus:border-sky-500 focus:bg-white dark:focus:border-sky-400 dark:focus:bg-[#161b2c] transition-all">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="form-cpf" class="block font-semibold text-slate-700 dark:text-slate-200 mb-1">CPF (11 dígitos) *</label>
+            <input type="text" id="form-cpf" required placeholder="Ex: 82425666745" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 dark:placeholder:text-slate-400 rounded-xl text-xs outline-none focus:border-sky-500 focus:bg-white dark:focus:border-sky-400 dark:focus:bg-[#161b2c] transition-all font-mono">
+          </div>
+          <div>
+            <label for="form-phone" class="block font-semibold text-slate-700 dark:text-slate-200 mb-1">Telefone / WhatsApp *</label>
+            <input type="text" id="form-phone" required placeholder="Ex: 21987654321" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 dark:placeholder:text-slate-400 rounded-xl text-xs outline-none focus:border-sky-500 focus:bg-white dark:focus:border-sky-400 dark:focus:bg-[#161b2c] transition-all font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="form-bairro" class="block font-semibold text-slate-700 dark:text-slate-200 mb-1">Bairro *</label>
+            <input type="text" id="form-bairro" required placeholder="Ex: Copacabana, Tijuca..." 
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 dark:placeholder:text-slate-400 rounded-xl text-xs outline-none focus:border-sky-500 focus:bg-white dark:focus:border-sky-400 dark:focus:bg-[#161b2c] transition-all">
+          </div>
+          <div>
+            <label for="form-fonte" class="block font-semibold text-slate-700 dark:text-slate-200 mb-1">Canal de Origem (Fonte) *</label>
+            <select id="form-fonte" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 text-slate-900 dark:bg-[#121624] dark:border-[#323b57] dark:text-slate-100 rounded-xl text-xs outline-none focus:border-sky-500 dark:focus:border-sky-400">
+              <option value="salão">Salão</option>
+              <option value="delivery">Delivery</option>
+              <option value="whatsapp">WhatsApp</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <input type="checkbox" id="form-promo" class="w-4 h-4 text-sky-600 dark:accent-sky-400 rounded border-slate-300 dark:border-[#394363] focus:ring-sky-500">
+          <label for="form-promo" class="font-medium text-slate-700 dark:text-slate-200">Cliente concorda em receber promoções e novidades</label>
+        </div>
+
+        <div id="form-error-msg" role="alert" class="hidden text-xs text-rose-500 dark:text-rose-300 font-bold bg-rose-50 dark:bg-rose-500/15 p-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 dark:border-[#2a3148]">
+          <button type="button" onclick="closeModalForm()" class="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-[#323b57] dark:text-slate-200 dark:hover:bg-[#23293e] rounded-xl font-semibold">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 bg-sky-500 hover:bg-sky-600 text-white dark:bg-sky-400 dark:hover:bg-sky-300 dark:text-slate-950 rounded-xl font-bold shadow-md shadow-sky-500/20">
+            Salvar Registro
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: CENTRAL DE ACESSIBILIDADE -->
+  <!-- ========================================================================= -->
+  <div id="modal-a11y" role="dialog" aria-modal="true" aria-labelledby="modal-a11y-title" aria-hidden="true" class="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+    <div class="bg-white dark:bg-[#181d2c] dark:border dark:border-[#2e3650] rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-200 overflow-hidden">
+      
+      <div class="p-5 border-b border-slate-100 dark:border-[#2a3148] bg-slate-50/60 dark:bg-[#131724] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="2"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 9h14M12 9v5m0 0l-3 6m3-6l3 6"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="modal-a11y-title" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">Recursos de Acessibilidade</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-300">Adapte texto, contraste, leitura por voz e navegação</p>
+          </div>
+        </div>
+        <button onclick="closeModalA11y()" aria-label="Fechar painel de acessibilidade" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-[#23293e] transition-colors">
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs">
+        
+        <!-- 1. Tamanho da Fonte -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#121624] border border-slate-200/70 dark:border-[#2a3148] flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-900 dark:text-white">Tamanho do Texto</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-300">Amplia textos e botões (90% a 130%)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adjustFontScale(-10)" aria-label="Diminuir tamanho do texto" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-800 dark:border-[#323b57] dark:bg-[#1d2336] dark:hover:bg-[#272f47] dark:text-white font-bold">A-</button>
+            <span id="a11y-font-label" class="min-w-[44px] text-center font-extrabold text-sky-700 dark:text-sky-300">100%</span>
+            <button type="button" onclick="adjustFontScale(10)" aria-label="Aumentar tamanho do texto" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-800 dark:border-[#323b57] dark:bg-[#1d2336] dark:hover:bg-[#272f47] dark:text-white font-bold">A+</button>
+          </div>
+        </div>
+
+        <!-- 2. Modo Alto Contraste -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#121624] border border-slate-200/70 dark:border-[#2a3148] flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-900 dark:text-white">Alto Contraste</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-300">Bordas reforçadas e contraste máximo para baixa visão</p>
+          </div>
+          <button type="button" id="a11y-toggle-contrast" role="switch" aria-checked="false" onclick="toggleA11yOption('highContrast')" class="px-3 py-1.5 rounded-xl font-bold border transition-colors bg-white border-slate-300 text-slate-700 dark:bg-[#1d2336] dark:border-[#394363] dark:text-slate-200">
+            Desativado
+          </button>
+        </div>
+
+        <!-- 3. Leitura Fácil / Dislexia -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#121624] border border-slate-200/70 dark:border-[#2a3148] flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-900 dark:text-white">Fonte e Espaçamento (Dislexia)</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-300">Espaçamento ampliado entre letras e linhas</p>
+          </div>
+          <button type="button" id="a11y-toggle-dyslexia" role="switch" aria-checked="false" onclick="toggleA11yOption('dyslexia')" class="px-3 py-1.5 rounded-xl font-bold border transition-colors bg-white border-slate-300 text-slate-700 dark:bg-[#1d2336] dark:border-[#394363] dark:text-slate-200">
+            Desativado
+          </button>
+        </div>
+
+        <!-- 4. Reduzir Movimento -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#121624] border border-slate-200/70 dark:border-[#2a3148] flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-900 dark:text-white">Reduzir Animações</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-300">Remove transições e efeitos visuais em movimento</p>
+          </div>
+          <button type="button" id="a11y-toggle-motion" role="switch" aria-checked="false" onclick="toggleA11yOption('reduceMotion')" class="px-3 py-1.5 rounded-xl font-bold border transition-colors bg-white border-slate-300 text-slate-700 dark:bg-[#1d2336] dark:border-[#394363] dark:text-slate-200">
+            Desativado
+          </button>
+        </div>
+
+        <!-- 5. Destaque de Controles -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#121624] border border-slate-200/70 dark:border-[#2a3148] flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-900 dark:text-white">Destacar Botões e Campos</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-300">Contorno extra para facilitar identificação de cliques</p>
+          </div>
+          <button type="button" id="a11y-toggle-highlight" role="switch" aria-checked="false" onclick="toggleA11yOption('highlight')" class="px-3 py-1.5 rounded-xl font-bold border transition-colors bg-white border-slate-300 text-slate-700 dark:bg-[#1d2336] dark:border-[#394363] dark:text-slate-200">
+            Desativado
+          </button>
+        </div>
+
+        <!-- 6. Leitura por Voz -->
+        <div class="p-3.5 rounded-2xl bg-sky-50/70 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/30 space-y-2.5">
+          <div>
+            <p class="font-bold text-slate-900 dark:text-white">Leitura em Voz Alta (Português)</p>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300">Narra os principais indicadores ou a listagem atual da tela</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="speakPageSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white dark:bg-sky-400 dark:hover:bg-sky-300 dark:text-slate-950 font-bold transition-colors">
+              <span aria-hidden="true">🔊</span>
+              <span>Ouvir Resumo da Tela</span>
+            </button>
+            <button type="button" onclick="stopSpeech()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 dark:border-[#323b57] dark:bg-[#1d2336] dark:hover:bg-[#272f47] dark:text-slate-100 font-semibold transition-colors">
+              <span aria-hidden="true">⏹️</span>
+              <span>Parar Áudio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Atalhos de Teclado -->
+        <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-[#121624] text-[11px] text-slate-600 dark:text-slate-300">
+          <strong class="text-slate-800 dark:text-white">Atalhos de teclado:</strong>
+          <span class="ml-1"><code>Alt+A</code> Acessibilidade • <code>Alt+1</code> Resumo • <code>Alt+2</code> Clientes • <code>Esc</code> Fechar</span>
+        </div>
+
+      </div>
+
+      <div class="p-4 border-t border-slate-100 dark:border-[#2a3148] flex items-center justify-between gap-2 bg-slate-50/50 dark:bg-[#131724]">
+        <button type="button" onclick="resetA11ySettings()" class="px-3.5 py-2 border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-[#323b57] dark:text-slate-200 dark:hover:bg-[#23293e] rounded-xl text-xs font-semibold transition-all">
+          Restaurar Padrões
+        </button>
+        <button type="button" onclick="closeModalA11y()" class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white dark:bg-sky-400 dark:hover:bg-sky-300 dark:text-slate-950 font-bold rounded-xl text-xs transition-all">
+          Concluir
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- LÓGICA JAVASCRIPT: DADOS, FILTROS, GRÁFICOS E TEMAS -->
+  <!-- ========================================================================= -->
+  <script>
+    // 1. ESTADO GLOBAL DOS DADOS (Carrega de data.js ou arrays de fallback)
+    let globalClientes = (window.INITIAL_CLIENTES && window.INITIAL_CLIENTES.length) ? window.INITIAL_CLIENTES : [];
+    let globalPedidos = (window.INITIAL_PEDIDOS && window.INITIAL_PEDIDOS.length) ? window.INITIAL_PEDIDOS : [];
+
+    // Paginação
+    let currentPage = 1;
+    let pageSize = 25;
+
+    // Instâncias do Chart.js
+    let chartDailyRev = null;
+    let chartChannel = null;
+    let chartUnit = null;
+
+    // Formatadores Auxiliares
+    function formatCurrency(val) {
+      return (val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatCPF(raw) {
+      if (!raw) return '--';
+      const clean = String(raw).replace(/\D/g, '');
+      if (clean.length === 11) {
+        return clean.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+      }
+      return raw;
+    }
+
+    function formatPhone(raw) {
+      if (!raw) return '--';
+      const clean = String(raw).replace(/\D/g, '');
+      if (clean.length === 11) {
+        return clean.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+      } else if (clean.length === 10) {
+        return clean.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+      }
+      return raw;
+    }
+
+    // 2. COMUTAÇÃO ENTRE AS DUAS TELAS REQUISITADAS
+    function switchScreen(screen) {
+      const scrDashboard = document.getElementById('screen-dashboard');
+      const scrClientes = document.getElementById('screen-clientes');
+      
+      const navBtnDash = document.getElementById('nav-btn-dashboard');
+      const navBtnCli = document.getElementById('nav-btn-clientes');
+
+      const mobNavDash = document.getElementById('mobile-nav-dashboard');
+      const mobNavCli = document.getElementById('mobile-nav-clientes');
+
+      const desktopTitle = document.getElementById('desktop-page-title');
+      const mobileTitle = document.getElementById('mobile-screen-title');
+
+      if (screen === 'dashboard') {
+        scrDashboard.classList.remove('hidden');
+        scrClientes.classList.add('hidden');
+
+        navBtnDash.className = "nav-active w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs transition-all text-left";
+        navBtnCli.className = "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-200 dark:hover:text-white dark:hover:bg-[#1a2033] text-xs transition-all text-left";
+
+        mobNavDash.className = "mobile-nav-active flex flex-col items-center justify-center flex-1 py-1 transition-colors";
+        mobNavCli.className = "flex flex-col items-center justify-center flex-1 py-1 text-slate-500 dark:text-slate-300 dark:hover:text-white transition-colors relative";
+
+        desktopTitle.textContent = "Resumo do Restaurante";
+        mobileTitle.textContent = "Resumo Operacional";
+        navBtnDash.setAttribute('aria-current', 'page');
+        navBtnCli.removeAttribute('aria-current');
+        mobNavDash.setAttribute('aria-current', 'page');
+        mobNavCli.removeAttribute('aria-current');
+        if (typeof announceA11y === 'function') announceA11y('Tela alterada para Resumo do Restaurante.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        scrDashboard.classList.add('hidden');
+        scrClientes.classList.remove('hidden');
+
+        navBtnDash.className = "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-200 dark:hover:text-white dark:hover:bg-[#1a2033] text-xs transition-all text-left";
+        navBtnCli.className = "nav-active w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs transition-all text-left";
+
+        mobNavDash.className = "flex flex-col items-center justify-center flex-1 py-1 text-slate-500 dark:text-slate-300 dark:hover:text-white transition-colors";
+        mobNavCli.className = "mobile-nav-active flex flex-col items-center justify-center flex-1 py-1 transition-colors relative";
+
+        desktopTitle.textContent = "Gestão de Clientes";
+        mobileTitle.textContent = "Gestão de Clientes";
+        navBtnCli.setAttribute('aria-current', 'page');
+        navBtnDash.removeAttribute('aria-current');
+        mobNavCli.setAttribute('aria-current', 'page');
+        mobNavDash.removeAttribute('aria-current');
+        renderClientsTable();
+        if (typeof announceA11y === 'function') announceA11y('Tela alterada para Gestão de Clientes.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // 3. CÁLCULO E RENDERIZAÇÃO DO RESUMO DO RESTAURANTE (TELA 1)
+    function renderDashboardStats() {
+      const totalPedidos = globalPedidos.length;
+      const totalClientes = globalClientes.length;
+      const totalFaturamento = globalPedidos.reduce((acc, p) => acc + (p.total || 0), 0);
+      const ticketMedio = totalPedidos ? (totalFaturamento / totalPedidos) : 0;
+
+      // KPIs
+      document.getElementById('kpi-faturamento').textContent = formatCurrency(totalFaturamento);
+      document.getElementById('kpi-pedidos').textContent = totalPedidos;
+      document.getElementById('kpi-ticket').textContent = formatCurrency(ticketMedio);
+      document.getElementById('kpi-clientes').textContent = totalClientes;
+
+      document.getElementById('sidebar-count-clientes').textContent = totalClientes;
+      document.getElementById('clientes-total-badge').textContent = `${totalClientes} Cadastrados`;
+
+      // Top Itens Mais Pedidos
+      const itemCount = {};
+      globalPedidos.forEach(p => {
+        (p.itens || []).forEach(it => {
+          itemCount[it.item] = (itemCount[it.item] || 0) + (it.quantidade || 1);
+        });
+      });
+
+      const sortedItems = Object.entries(itemCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxQty = sortedItems[0] ? sortedItems[0][1] : 1;
+      const topContainer = document.getElementById('top-items-container');
+      topContainer.innerHTML = '';
+
+      sortedItems.forEach(([name, qty], idx) => {
+        const pct = Math.round((qty / maxQty) * 100);
+        const itemEl = document.createElement('div');
+        itemEl.className = "space-y-1";
+        itemEl.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-800 dark:text-slate-100">#${idx+1} ${name}</span>
+            <span class="font-extrabold text-sky-600 dark:text-sky-300">${qty} un.</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-[#121624] rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        topContainer.appendChild(itemEl);
+      });
+
+      // Tabela de Últimos Pedidos (10 mais recentes)
+      const tbodyOrders = document.getElementById('recent-orders-table-body');
+      tbodyOrders.innerHTML = '';
+      const recentOrders = [...globalPedidos].reverse().slice(0, 8);
+
+      recentOrders.forEach(o => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/70 dark:hover:bg-[#22283c] transition-colors";
+        
+        const typeBadge = o.tipo === 'mesa'
+          ? `<span class="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 px-2 py-0.5 rounded-full font-bold text-[10px]">Mesa</span>`
+          : (o.tipo === 'delivery'
+              ? `<span class="bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 px-2 py-0.5 rounded-full font-bold text-[10px]">Delivery</span>`
+              : `<span class="bg-amber-50 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold text-[10px]">Balcão</span>`);
+
+        const itensStr = (o.itens || []).map(i => `${i.quantidade}x ${i.item}`).join(', ');
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-bold text-slate-900 dark:text-white font-mono">#${o.id}</td>
+          <td class="py-2.5 px-4 font-mono text-slate-500 dark:text-slate-300">${formatCPF(o.cpf_cliente)}</td>
+          <td class="py-2.5 px-4 font-semibold text-slate-700 dark:text-slate-100">${o.unidade}</td>
+          <td class="py-2.5 px-4">${typeBadge}</td>
+          <td class="py-2.5 px-4 text-slate-600 dark:text-slate-300 truncate max-w-xs" title="${itensStr}">${itensStr}</td>
+          <td class="py-2.5 px-4 font-bold text-slate-900 dark:text-emerald-300">${formatCurrency(o.total)}</td>
+          <td class="py-2.5 px-4 text-right text-slate-400 dark:text-slate-300 font-mono text-[11px]">${o.data_hora}</td>
+        `;
+        tbodyOrders.appendChild(tr);
+      });
+
+      // Renderizar Gráficos
+      initRestaurantCharts();
+      atualizarTemaGraficosPlotly();
+    }
+
+    // 4. GRÁFICOS DO RESTAURANTE (Chart.js)
+    function initRestaurantCharts() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const textColor = isDark ? '#cbd5e1' : '#64748b';
+      const gridColor = isDark ? '#2a324a' : '#f1f5f9';
+      const tooltipOptions = isDark ? {
+        backgroundColor: '#0b0e16',
+        titleColor: '#f8fafc',
+        bodyColor: '#e2e8f0',
+        borderColor: '#323b57',
+        borderWidth: 1
+      } : {};
+
+      // Agrupamento por dia (01 a 22/11/2026)
+      const dailyMap = {};
+      globalPedidos.forEach(p => {
+        const dt = (p.data_hora || '').split(' ')[0];
+        if (dt) {
+          dailyMap[dt] = (dailyMap[dt] || 0) + (p.total || 0);
+        }
+      });
+
+      const sortedDates = Object.keys(dailyMap).sort();
+      const dailyValues = sortedDates.map(d => dailyMap[d]);
+      const shortDates = sortedDates.map(d => d.slice(0, 5));
+
+      // Gráfico 1: Evolução Diária
+      const ctxDaily = document.getElementById('dailyRevenueChart').getContext('2d');
+      if (chartDailyRev) chartDailyRev.destroy();
+
+      chartDailyRev = new Chart(ctxDaily, {
+        type: 'line',
+        data: {
+          labels: shortDates,
+          datasets: [{
+            label: 'Faturamento (R$)',
+            data: dailyValues,
+            borderColor: isDark ? '#38bdf8' : '#0ea5e9',
+            backgroundColor: isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(14, 165, 233, 0.08)',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2.5,
+            pointBackgroundColor: isDark ? '#7dd3fc' : '#0ea5e9',
+            pointBorderColor: isDark ? '#181d2c' : '#ffffff',
+            pointRadius: 3,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...tooltipOptions,
+              callbacks: {
+                label: ctx => ` Faturamento: ${formatCurrency(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 10 } }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { family: 'Plus Jakarta Sans', size: 10 },
+                callback: v => 'R$ ' + v
+              }
+            }
+          }
+        }
+      });
+
+      // Gráfico 2: Canais (Mesa, Delivery, Balcão)
+      const channelCount = { 'mesa': 0, 'delivery': 0, 'balcão': 0 };
+      globalPedidos.forEach(p => {
+        if (channelCount[p.tipo] !== undefined) channelCount[p.tipo]++;
+      });
+
+      const ctxChannel = document.getElementById('channelDonutChart').getContext('2d');
+      if (chartChannel) chartChannel.destroy();
+
+      chartChannel = new Chart(ctxChannel, {
+        type: 'doughnut',
+        data: {
+          labels: ['Mesa', 'Delivery', 'Balcão'],
+          datasets: [{
+            data: [channelCount['mesa'], channelCount['delivery'], channelCount['balcão']],
+            backgroundColor: isDark ? ['#34d399', '#38bdf8', '#fbbf24'] : ['#10b981', '#0ea5e9', '#f59e0b'],
+            borderWidth: isDark ? 3 : 2,
+            borderColor: isDark ? '#181d2c' : '#ffffff',
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '72%',
+          plugins: {
+            legend: { display: false },
+            tooltip: tooltipOptions
+          }
+        }
+      });
+
+      // Gráfico 3: Unidades
+      const unitMap = {};
+      globalPedidos.forEach(p => {
+        unitMap[p.unidade] = (unitMap[p.unidade] || 0) + (p.total || 0);
+      });
+
+      const units = Object.keys(unitMap);
+      const unitValues = units.map(u => unitMap[u]);
+
+      const ctxUnit = document.getElementById('unitBarChart').getContext('2d');
+      if (chartUnit) chartUnit.destroy();
+
+      chartUnit = new Chart(ctxUnit, {
+        type: 'bar',
+        data: {
+          labels: units,
+          datasets: [{
+            label: 'Total Faturado',
+            data: unitValues,
+            backgroundColor: isDark ? ['#38bdf8', '#7dd3fc', '#34d399', '#818cf8'] : ['#0ea5e9', '#38bdf8', '#10b981', '#6366f1'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...tooltipOptions,
+              callbacks: {
+                label: ctx => ` Faturado: ${formatCurrency(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { family: 'Plus Jakarta Sans', size: 11, weight: 'bold' } }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { family: 'Plus Jakarta Sans', size: 10 },
+                callback: v => 'R$ ' + (v/1000) + 'k'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 5. GESTÃO DE CLIENTES: FILTRAGEM, TABELA, PAGINAÇÃO (TELA 2)
+    function populateBairroFilterOptions() {
+      const select = document.getElementById('filter-bairro');
+      const uniqueBairros = [...new Set(globalClientes.map(c => c.bairro).filter(Boolean))].sort();
+      select.innerHTML = '<option value="">Todos os Bairros (' + uniqueBairros.length + ')</option>';
+      uniqueBairros.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        select.appendChild(opt);
+      });
+    }
+
+    function getFilteredClients() {
+      const fNome = document.getElementById('filter-nome').value.trim().toLowerCase();
+      const fTel = document.getElementById('filter-telefone').value.trim().replace(/\D/g, '');
+      const fCpf = document.getElementById('filter-cpf').value.trim().replace(/\D/g, '');
+      const fBairro = document.getElementById('filter-bairro').value;
+      const fFonte = document.getElementById('filter-fonte').value;
+      const fPromo = document.getElementById('filter-promo').value;
+
+      return globalClientes.filter(c => {
+        // Busca por Nome
+        if (fNome && !(c.nome || '').toLowerCase().includes(fNome)) return false;
+
+        // Busca por Telefone
+        if (fTel) {
+          const rawPhone = String(c.telefone || '').replace(/\D/g, '');
+          if (!rawPhone.includes(fTel)) return false;
+        }
+
+        // Busca por CPF
+        if (fCpf) {
+          const rawCpf = String(c.cpf || '').replace(/\D/g, '');
+          if (!rawCpf.includes(fCpf)) return false;
+        }
+
+        // Filtro por Bairro
+        if (fBairro && c.bairro !== fBairro) return false;
+
+        // Filtro por Fonte
+        if (fFonte && c.fonte !== fFonte) return false;
+
+        // Filtro por Promoções
+        if (fPromo === 'sim' && c.aceita_promocoes !== true) return false;
+        if (fPromo === 'nao' && c.aceita_promocoes !== false) return false;
+
+        return true;
+      });
+    }
+
+    function renderClientsTable() {
+      const filtered = getFilteredClients();
+      const tbody = document.getElementById('clients-table-body');
+      tbody.innerHTML = '';
+
+      document.getElementById('filtered-count-badge').textContent = `${filtered.length} encontrados`;
+
+      // Atualiza tamanho da página
+      const pageSizeVal = document.getElementById('page-size-select').value;
+      pageSize = pageSizeVal === 'all' ? filtered.length || 1 : parseInt(pageSizeVal, 10);
+
+      const totalPages = Math.ceil(filtered.length / pageSize) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * pageSize;
+      const paginatedList = filtered.slice(startIndex, startIndex + pageSize);
+
+      if (paginatedList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-slate-400 dark:text-slate-300">
+              Nenhum cliente corresponde aos critérios de pesquisa informados.
+            </td>
+          </tr>
+        `;
+      } else {
+        paginatedList.forEach((cliente, idx) => {
+          const globalIdx = globalClientes.indexOf(cliente);
+          const tr = document.createElement('tr');
+          tr.className = "group hover:bg-slate-50 dark:hover:bg-[#22283c] transition-colors";
+
+          const initials = (cliente.nome || 'CL')
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(n => n[0].toUpperCase())
+            .join('');
+
+          const promoPill = cliente.aceita_promocoes
+            ? `<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-full text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>Sim</span>`
+            : `<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-500 dark:bg-[#242b40] dark:text-slate-300 font-medium px-2 py-0.5 rounded-full text-[10px]"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Não</span>`;
+
+          const fonteBadge = cliente.fonte === 'salão'
+            ? `<span class="bg-purple-50 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 font-bold px-2 py-0.5 rounded-lg text-[10px]">Salão</span>`
+            : (cliente.fonte === 'delivery'
+                ? `<span class="bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 font-bold px-2 py-0.5 rounded-lg text-[10px]">Delivery</span>`
+                : `<span class="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-lg text-[10px]">WhatsApp</span>`);
+
+          const [cadDate, cadTime] = String(cliente.cadastrado_em || '--').split(' ');
+          const cadDisplay = cadTime
+            ? `<span class="block leading-tight">${cadDate}</span><span class="block text-[9px] text-slate-400/90 dark:text-slate-400 leading-tight">${cadTime}</span>`
+            : `<span>${cadDate}</span>`;
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-2.5 xl:px-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 font-bold flex items-center justify-center text-[11px] shrink-0">
+                  ${initials}
+                </div>
+                <span class="font-bold text-slate-900 dark:text-white max-w-[165px] xl:max-w-[210px] truncate" title="${cliente.nome}">${cliente.nome}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-2.5 xl:px-3 font-mono text-slate-600 dark:text-slate-300 font-medium">${formatCPF(cliente.cpf)}</td>
+            <td class="py-2.5 px-2.5 xl:px-3 font-mono text-slate-600 dark:text-slate-300">${formatPhone(cliente.telefone)}</td>
+            <td class="py-2.5 px-2.5 xl:px-3"><span class="bg-slate-100 text-slate-700 dark:bg-[#242b40] dark:text-slate-200 px-2 py-0.5 rounded-md font-medium text-[11px]">${cliente.bairro || '--'}</span></td>
+            <td class="py-2.5 px-2.5 xl:px-3">${fonteBadge}</td>
+            <td class="py-2.5 px-2.5 xl:px-3">${promoPill}</td>
+            <td class="py-2.5 px-2.5 xl:px-3 text-slate-400 dark:text-slate-300 font-mono text-[10px]">${cadDisplay}</td>
+            <td class="py-2.5 px-3 sm:px-4 text-center sticky right-0 z-10 bg-white dark:bg-[#181d2c] group-hover:bg-slate-50 dark:group-hover:bg-[#22283c] border-l border-slate-100 dark:border-[#2a3148] shadow-[-6px_0_12px_-6px_rgba(15,23,42,0.08)] dark:shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.45)] transition-colors">
+              <div class="flex items-center justify-center gap-1.5 sm:gap-2">
+                <button onclick="viewClientDetails(${globalIdx})" title="Visualizar Ficha e Pedidos" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/70 dark:text-sky-300 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 dark:border-sky-500/30 transition-colors">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  <span class="hidden sm:inline">Ver</span>
+                </button>
+                <button onclick="editClient(${globalIdx})" title="Editar Cliente" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/70 dark:text-amber-300 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:border-amber-500/30 transition-colors">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  <span class="hidden sm:inline">Editar</span>
+                </button>
+                <button onclick="deleteClient(${globalIdx})" title="Excluir Cliente" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/70 dark:text-rose-300 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:border-rose-500/30 transition-colors">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  <span class="hidden sm:inline">Excluir</span>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Atualiza paginação
+      const startDisplay = filtered.length ? startIndex + 1 : 0;
+      const endDisplay = Math.min(startIndex + pageSize, filtered.length);
+      document.getElementById('pagination-info').innerHTML = `
+        Mostrando <span class="font-bold text-slate-800 dark:text-white">${startDisplay}</span> a <span class="font-bold text-slate-800 dark:text-white">${endDisplay}</span> de <span class="font-bold text-slate-800 dark:text-white">${filtered.length}</span> registros
+      `;
+
+      renderPaginationControls(totalPages);
+    }
+
+    function renderPaginationControls(totalPages) {
+      const container = document.getElementById('pagination-controls');
+      container.innerHTML = '';
+
+      if (totalPages <= 1) return;
+
+      // Botão Anterior
+      const prevBtn = document.createElement('button');
+      prevBtn.className = "px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-[#323b57] dark:bg-[#1d2336] dark:hover:bg-[#272f47] dark:text-slate-100 disabled:opacity-40 text-xs font-semibold";
+      prevBtn.textContent = "Anterior";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.onclick = () => { currentPage--; renderClientsTable(); };
+      container.appendChild(prevBtn);
+
+      // Números de Página
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+          const btn = document.createElement('button');
+          btn.className = (i === currentPage)
+            ? "px-2.5 py-1 rounded-lg border border-sky-500 bg-sky-50 text-sky-700 dark:border-sky-400 dark:bg-sky-500/20 dark:text-sky-300 font-extrabold text-xs"
+            : "px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-[#323b57] dark:bg-[#1d2336] dark:hover:bg-[#272f47] dark:text-slate-100 text-xs";
+          btn.textContent = i;
+          btn.onclick = () => { currentPage = i; renderClientsTable(); };
+          container.appendChild(btn);
+        } else if (i === currentPage - 2 || i === currentPage + 2) {
+          const dots = document.createElement('span');
+          dots.className = "px-1 text-slate-400 dark:text-slate-300";
+          dots.textContent = "...";
+          container.appendChild(dots);
+        }
+      }
+
+      // Botão Próxima
+      const nextBtn = document.createElement('button');
+      nextBtn.className = "px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-[#323b57] dark:bg-[#1d2336] dark:hover:bg-[#272f47] dark:text-slate-100 disabled:opacity-40 text-xs font-semibold";
+      nextBtn.textContent = "Próxima";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.onclick = () => { currentPage++; renderClientsTable(); };
+      container.appendChild(nextBtn);
+    }
+
+    function clearAllFilters() {
+      document.getElementById('filter-nome').value = '';
+      document.getElementById('filter-telefone').value = '';
+      document.getElementById('filter-cpf').value = '';
+      document.getElementById('filter-bairro').value = '';
+      document.getElementById('filter-fonte').value = '';
+      document.getElementById('filter-promo').value = '';
+      currentPage = 1;
+      renderClientsTable();
+    }
+
+    // Ouvintes dos filtros de busca
+    ['filter-nome', 'filter-telefone', 'filter-cpf'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        currentPage = 1;
+        renderClientsTable();
+      });
+    });
+
+    ['filter-bairro', 'filter-fonte', 'filter-promo', 'page-size-select'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        currentPage = 1;
+        renderClientsTable();
+      });
+    });
+
+    // 6. AÇÕES: VISUALIZAR, ADICIONAR, EDITAR, EXCLUIR CLIENTE
+    function viewClientDetails(index) {
+      const cliente = globalClientes[index];
+      if (!cliente) return;
+
+      document.getElementById('modal-view-name').textContent = cliente.nome;
+      document.getElementById('modal-view-cpf').textContent = `CPF: ${formatCPF(cliente.cpf)}`;
+      document.getElementById('modal-view-phone').textContent = formatPhone(cliente.telefone);
+      document.getElementById('modal-view-bairro').textContent = cliente.bairro || 'Não informado';
+      document.getElementById('modal-view-fonte').textContent = (cliente.fonte || 'Não informada').toUpperCase();
+      
+      const promoSpan = document.getElementById('modal-view-promo');
+      if (cliente.aceita_promocoes) {
+        promoSpan.className = "text-emerald-600 dark:text-emerald-400 font-bold";
+        promoSpan.textContent = "Sim (Aceita)";
+      } else {
+        promoSpan.className = "text-slate-400 dark:text-slate-300 font-medium";
+        promoSpan.textContent = "Não";
+      }
+
+      const initials = (cliente.nome || 'CL')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(n => n[0].toUpperCase())
+        .join('');
+      document.getElementById('modal-view-avatar').textContent = initials;
+
+      // Buscar pedidos deste cliente em pedidos.json pelo CPF limpo
+      const rawClientCpf = String(cliente.cpf || '').replace(/\D/g, '');
+      const clientOrders = globalPedidos.filter(p => String(p.cpf_cliente || '').replace(/\D/g, '') === rawClientCpf);
+
+      const ordersList = document.getElementById('modal-view-orders-list');
+      ordersList.innerHTML = '';
+
+      document.getElementById('modal-view-order-count').textContent = `${clientOrders.length} pedido(s) encontrado(s)`;
+
+      if (clientOrders.length === 0) {
+        ordersList.innerHTML = `
+          <div class="p-4 bg-slate-50 border border-slate-100 dark:bg-[#121624] dark:border-[#2a3148] rounded-xl text-center text-slate-400 dark:text-slate-300">
+            Nenhum pedido registrado para este CPF no período de Novembro/2026.
+          </div>
+        `;
+      } else {
+        const totalSpent = clientOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+        const headerSummary = document.createElement('div');
+        headerSummary.className = "p-3 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border dark:border-emerald-500/30 rounded-xl font-semibold flex justify-between items-center mb-2";
+        headerSummary.innerHTML = `
+          <span>Total Acumulado Gasto:</span>
+          <span class="font-extrabold text-sm">${formatCurrency(totalSpent)}</span>
+        `;
+        ordersList.appendChild(headerSummary);
+
+        clientOrders.forEach(o => {
+          const itemDiv = document.createElement('div');
+          itemDiv.className = "p-3 bg-white border border-slate-200/70 dark:bg-[#121624] dark:border-[#2a3148] rounded-xl space-y-1";
+          
+          const itensDescr = (o.itens || []).map(i => `${i.quantidade}x ${i.item} (${formatCurrency(i.preco_unitario)})`).join(' • ');
+
+          itemDiv.innerHTML = `
+            <div class="flex items-center justify-between font-bold text-slate-800 dark:text-slate-100">
+              <span>Pedido #${o.id} - ${o.unidade} (${o.tipo})</span>
+              <span class="text-sky-600 dark:text-sky-300">${formatCurrency(o.total)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-300">${itensDescr}</p>
+            <div class="text-[10px] text-slate-400 dark:text-slate-300 font-mono pt-1 border-t border-slate-50 dark:border-[#242b40] flex justify-between">
+              <span>Data/Hora: ${o.data_hora}</span>
+              <span>Taxa: ${formatCurrency(o.taxa)}</span>
+            </div>
+          `;
+          ordersList.appendChild(itemDiv);
+        });
+      }
+
+      // Abre Modal
+      lastModalTrigger = document.activeElement;
+      const modal = document.getElementById('modal-view-client');
+      modal.setAttribute('aria-hidden', 'false');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.children[0].classList.remove('scale-95');
+      const closeBtn = modal.querySelector('button');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeModalView() {
+      const modal = document.getElementById('modal-view-client');
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.children[0].classList.add('scale-95');
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') lastModalTrigger.focus();
+    }
+
+    function openModalAddClient(triggerEl) {
+      lastModalTrigger = triggerEl || document.activeElement;
+      document.getElementById('modal-form-title').textContent = "Cadastrar Novo Cliente";
+      document.getElementById('form-edit-index').value = "-1";
+      document.getElementById('client-form').reset();
+      document.getElementById('form-error-msg').classList.add('hidden');
+
+      const modal = document.getElementById('modal-form-client');
+      modal.setAttribute('aria-hidden', 'false');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.children[0].classList.remove('scale-95');
+      const firstInput = document.getElementById('form-name');
+      if (firstInput) firstInput.focus();
+    }
+
+    function editClient(index) {
+      const cliente = globalClientes[index];
+      if (!cliente) return;
+
+      lastModalTrigger = document.activeElement;
+      document.getElementById('modal-form-title').textContent = "Editar Dados do Cliente";
+      document.getElementById('form-edit-index').value = index;
+      document.getElementById('form-name').value = cliente.nome || '';
+      document.getElementById('form-cpf').value = cliente.cpf || '';
+      document.getElementById('form-phone').value = cliente.telefone || '';
+      document.getElementById('form-bairro').value = cliente.bairro || '';
+      document.getElementById('form-fonte').value = cliente.fonte || 'salão';
+      document.getElementById('form-promo').checked = !!cliente.aceita_promocoes;
+      document.getElementById('form-error-msg').classList.add('hidden');
+
+      const modal = document.getElementById('modal-form-client');
+      modal.setAttribute('aria-hidden', 'false');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.children[0].classList.remove('scale-95');
+      const firstInput = document.getElementById('form-name');
+      if (firstInput) firstInput.focus();
+    }
+
+    function closeModalForm() {
+      const modal = document.getElementById('modal-form-client');
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.children[0].classList.add('scale-95');
+      document.getElementById('client-form').reset();
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') lastModalTrigger.focus();
+    }
+
+    function deleteClient(index) {
+      const cliente = globalClientes[index];
+      if (!cliente) return;
+
+      if (confirm(`Tem certeza de que deseja excluir o cliente "${cliente.nome}"?`)) {
+        globalClientes.splice(index, 1);
+        populateBairroFilterOptions();
+        renderClientsTable();
+        renderDashboardStats();
+      }
+    }
+
+    // Validador de CPF da Receita Federal
+    function isValidCPF(cpf) {
+      cpf = String(cpf).replace(/\D/g, '');
+      if (cpf.length !== 11 || !!cpf.match(/(\d)\1{10}/)) return false;
+      let soma = 0, resto;
+      for (let i = 1; i <= 9; i++) soma += parseInt(cpf.substring(i - 1, i)) * (11 - i);
+      resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      if (resto !== parseInt(cpf.substring(9, 10))) return false;
+      soma = 0;
+      for (let i = 1; i <= 10; i++) soma += parseInt(cpf.substring(i - 1, i)) * (12 - i);
+      resto = (soma * 10) % 11;
+      if (resto === 10 || resto === 11) resto = 0;
+      if (resto !== parseInt(cpf.substring(10, 11))) return false;
+      return true;
+    }
+
+    function handleSaveClient(e) {
+      e.preventDefault();
+      const editIndex = parseInt(document.getElementById('form-edit-index').value, 10);
+      const nome = document.getElementById('form-name').value.trim();
+      const rawCpf = document.getElementById('form-cpf').value.trim();
+      const telefone = document.getElementById('form-phone').value.trim().replace(/\D/g, '');
+      const bairro = document.getElementById('form-bairro').value.trim();
+      const fonte = document.getElementById('form-fonte').value;
+      const aceita_promocoes = document.getElementById('form-promo').checked;
+      const errorDiv = document.getElementById('form-error-msg');
+
+      if (!isValidCPF(rawCpf)) {
+        errorDiv.textContent = "CPF inválido. Certifique-se de digitar 11 números válidos conforme a Receita Federal.";
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+
+      const cleanCpf = rawCpf.replace(/\D/g, '');
+
+      if (editIndex >= 0) {
+        // Atualização
+        globalClientes[editIndex].nome = nome;
+        globalClientes[editIndex].cpf = cleanCpf;
+        globalClientes[editIndex].telefone = telefone;
+        globalClientes[editIndex].bairro = bairro;
+        globalClientes[editIndex].fonte = fonte;
+        globalClientes[editIndex].aceita_promocoes = aceita_promocoes;
+      } else {
+        // Novo
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+        globalClientes.unshift({
+          nome,
+          cpf: cleanCpf,
+          telefone,
+          bairro,
+          fonte,
+          aceita_promocoes,
+          cadastrado_em: dateStr
+        });
+      }
+
+      closeModalForm();
+      populateBairroFilterOptions();
+      renderClientsTable();
+      renderDashboardStats();
+    }
+
+    function exportClientesJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(globalClientes, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "clientes_exportados.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    // 7. SISTEMA DE TEMAS (LIGHT SAAS VS DARK FINTECH)
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const isDark = (theme === 'dark');
+
+      try {
+        localStorage.setItem('gourmetcontrol_theme', theme);
+      } catch (_) {}
+
+      const sidebar = document.getElementById('desktop-sidebar');
+      const iconDesk = document.getElementById('theme-icon-desktop');
+      const labelDesk = document.getElementById('theme-label-desktop');
+      const iconMob = document.getElementById('theme-icon-mobile');
+
+      if (isDark) {
+        document.body.className = "bg-[#0f121b] text-slate-100 antialiased font-sans min-h-screen flex flex-col md:flex-row pb-16 md:pb-0";
+        sidebar.className = "hidden md:flex flex-col justify-between w-64 bg-[#0b0e16] border-r border-[#262d42] p-5 transition-colors duration-300 z-30 shrink-0 select-none text-slate-100";
+        iconDesk.textContent = "☀️";
+        labelDesk.textContent = "Modo Claro";
+        iconMob.textContent = "☀️";
+
+        document.querySelectorAll('.kpi-card, .chart-card').forEach(el => {
+          el.classList.remove('bg-white', 'border-slate-200/80', 'shadow-soft');
+          el.classList.add('bg-[#181d2c]', 'border-[#2c344d]', 'text-slate-50', 'shadow-darkCard');
+        });
+      } else {
+        document.body.className = "bg-[#f0f9ff] text-slate-800 dark:bg-[#0f121b] dark:text-slate-100 antialiased font-sans min-h-screen flex flex-col md:flex-row pb-16 md:pb-0";
+        sidebar.className = "hidden md:flex flex-col justify-between w-64 bg-white dark:bg-[#0b0e16] border-r border-slate-200/90 dark:border-[#262d42] p-5 transition-colors duration-300 z-30 shrink-0 select-none dark:text-slate-100";
+        iconDesk.textContent = "🌙";
+        labelDesk.textContent = "Modo Escuro";
+        iconMob.textContent = "🌙";
+
+        document.querySelectorAll('.kpi-card, .chart-card').forEach(el => {
+          el.classList.add('bg-white', 'border-slate-200/80', 'shadow-soft');
+          el.classList.remove('bg-[#181d2c]', 'border-[#2c344d]', 'text-slate-50', 'shadow-darkCard');
+        });
+      }
+
+      initRestaurantCharts();
+      atualizarTemaGraficosPlotly();
+    }
+
+    // INICIALIZAÇÃO AUTOMÁTICA
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedTheme = localStorage.getItem('gourmetcontrol_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          applyTheme(savedTheme);
+        }
+      } catch (_) {}
+
+      // Tentar fetch assíncrono caso esteja em servidor local
+      if (!globalClientes.length || !globalPedidos.length) {
+        Promise.all([
+          fetch('clientes .json').then(r => r.json()).catch(() => []),
+          fetch('pedidos.json').then(r => r.json()).catch(() => [])
+        ]).then(([cls, pds]) => {
+          if (cls.length) globalClientes = cls;
+          if (pds.length) globalPedidos = pds;
+          populateBairroFilterOptions();
+          renderDashboardStats();
+          renderClientsTable();
+        });
+      } else {
+        populateBairroFilterOptions();
+        renderDashboardStats();
+        renderClientsTable();
+      }
+      // Carregar estatísticas dos pedidos via API (/api/vendas/resumo)
+      carregarEstatisticasVendas();
+      // Carregar taxas de entrega, serviço e entregas grátis (/api/vendas/taxas)
+      carregarTaxasEntrega();
+      // Carregar gráfico Plotly de Faturamento por Unidade (/api/graficos/faturamento-unidade)
+      carregarGraficoPlotly('graficoFaturamentoUnidade', '/api/graficos/faturamento-unidade');
+      // Carregar gráfico Plotly de Taxas Arrecadadas (/api/graficos/taxas)
+      carregarGraficoPlotly('graficoTaxasArrecadadas', '/api/graficos/taxas');
+      // Carregar ranking Top 10 Clientes (/api/vendas/ranking)
+      carregarRankingClientes();
+      // Restaurar preferências de acessibilidade salvas
+      loadA11ySettings();
+    });
+
+    // =========================================================================
+    // ACESSIBILIDADE E NARRAÇÃO POR VOZ (Web Speech API - pt-BR)
+    // =========================================================================
+    let lastModalTrigger = null;
+    const A11Y_STORAGE_KEY = 'gourmetcontrol_a11y_v1';
+    const a11yState = {
+      fontScale: 100,
+      highContrast: false,
+      dyslexia: false,
+      reduceMotion: false,
+      highlight: false
+    };
+
+    function announceA11y(mensagem) {
+      const region = document.getElementById('a11y-announcer');
+      if (!region) return;
+      region.textContent = '';
+      setTimeout(() => { region.textContent = mensagem; }, 30);
+    }
+
+    function falarTexto(texto) {
+      announceA11y(texto);
+      if (!('speechSynthesis' in window)) {
+        alert('Seu navegador não suporta leitura por voz.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const fala = new SpeechSynthesisUtterance(texto);
+      fala.lang = 'pt-BR';
+      fala.rate = 1.0;
+      const vozes = window.speechSynthesis.getVoices();
+      const vozPt = vozes.find(v => (v.lang || '').toLowerCase().startsWith('pt-br')) ||
+                    vozes.find(v => (v.lang || '').toLowerCase().startsWith('pt'));
+      if (vozPt) fala.voice = vozPt;
+      window.speechSynthesis.speak(fala);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      announceA11y('Leitura por voz interrompida.');
+    }
+
+    function speakPageSummary() {
+      const scrDash = document.getElementById('screen-dashboard');
+      const emDashboard = scrDash && !scrDash.classList.contains('hidden');
+
+      if (emDashboard) {
+        const fat = document.getElementById('kpi-faturamento')?.textContent?.trim() || 'indisponível';
+        const ped = document.getElementById('kpi-pedidos')?.textContent?.trim() || '0';
+        const tic = document.getElementById('kpi-ticket')?.textContent?.trim() || 'indisponível';
+        const cli = document.getElementById('kpi-clientes')?.textContent?.trim() || '0';
+        const med = document.getElementById('stat-mediana')?.textContent?.trim() || '—';
+        const p90 = document.getElementById('stat-p90')?.textContent?.trim() || '—';
+        const desv = document.getElementById('stat-desvio-padrao')?.textContent?.trim() || '—';
+
+        const texto = `Resumo do Restaurante. Faturamento total: ${fat}. Total de pedidos: ${ped}. Ticket médio: ${tic}. Clientes cadastrados: ${cli}. Estatísticas adicionais: pedido típico de ${med}, pedido grande percentil noventa de ${p90}, e variação de ${desv}.`;
+        falarTexto(texto);
+      } else {
+        const total = globalClientes.length;
+        const visiveis = document.querySelectorAll('#clients-table-body tr').length;
+        const texto = `Tela Gestão de Clientes. Há ${total} clientes cadastrados no sistema e ${visiveis} linhas exibidas nesta página. Use os filtros de busca por nome, telefone, CPF ou bairro, ou navegue pelos botões Ver, Editar e Excluir de cada cliente.`;
+        falarTexto(texto);
+      }
+    }
+
+    function speakClientSummary() {
+      const nome = document.getElementById('modal-view-name')?.textContent?.trim() || 'Cliente';
+      const cpf = document.getElementById('modal-view-cpf')?.textContent?.trim() || '';
+      const tel = document.getElementById('modal-view-phone')?.textContent?.trim() || 'não informado';
+      const bairro = document.getElementById('modal-view-bairro')?.textContent?.trim() || 'não informado';
+      const fonte = document.getElementById('modal-view-fonte')?.textContent?.trim() || 'não informada';
+      const promo = document.getElementById('modal-view-promo')?.textContent?.trim() || '';
+      const pedidos = document.getElementById('modal-view-order-count')?.textContent?.trim() || '0 pedidos';
+
+      const texto = `Ficha do cliente ${nome}. ${cpf}. Telefone: ${tel}. Bairro: ${bairro}. Origem: ${fonte}. Promoções: ${promo}. Histórico: ${pedidos}.`;
+      falarTexto(texto);
+    }
+
+    function openModalA11y(triggerEl) {
+      lastModalTrigger = triggerEl || document.activeElement;
+      const modal = document.getElementById('modal-a11y');
+      if (!modal) return;
+      modal.setAttribute('aria-hidden', 'false');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.children[0].classList.remove('scale-95');
+      const closeBtn = modal.querySelector('button');
+      if (closeBtn) closeBtn.focus();
+      announceA11y('Painel de recursos de acessibilidade aberto.');
+    }
+
+    function closeModalA11y() {
+      const modal = document.getElementById('modal-a11y');
+      if (!modal) return;
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.children[0].classList.add('scale-95');
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+        lastModalTrigger.focus();
+      }
+      announceA11y('Painel de acessibilidade fechado.');
+    }
+
+    function applyA11yState() {
+      const root = document.documentElement;
+      root.style.fontSize = `${a11yState.fontScale}%`;
+      const fontLabel = document.getElementById('a11y-font-label');
+      if (fontLabel) fontLabel.textContent = `${a11yState.fontScale}%`;
+
+      if (a11yState.highContrast) root.setAttribute('data-a11y-contrast', 'high');
+      else root.removeAttribute('data-a11y-contrast');
+
+      if (a11yState.dyslexia) root.setAttribute('data-a11y-dyslexia', 'true');
+      else root.removeAttribute('data-a11y-dyslexia');
+
+      if (a11yState.reduceMotion) root.setAttribute('data-a11y-motion', 'reduce');
+      else root.removeAttribute('data-a11y-motion');
+
+      if (a11yState.highlight) root.setAttribute('data-a11y-highlight', 'true');
+      else root.removeAttribute('data-a11y-highlight');
+
+      const botoes = {
+        'a11y-toggle-contrast': a11yState.highContrast,
+        'a11y-toggle-dyslexia': a11yState.dyslexia,
+        'a11y-toggle-motion': a11yState.reduceMotion,
+        'a11y-toggle-highlight': a11yState.highlight
+      };
+
+      Object.entries(botoes).forEach(([id, ativo]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.setAttribute('aria-checked', ativo ? 'true' : 'false');
+        btn.textContent = ativo ? 'Ativado' : 'Desativado';
+        btn.className = ativo
+          ? 'px-3 py-1.5 rounded-xl font-bold border transition-colors bg-sky-600 border-sky-600 text-white dark:bg-sky-400 dark:border-sky-400 dark:text-slate-950'
+          : 'px-3 py-1.5 rounded-xl font-bold border transition-colors bg-white border-slate-300 text-slate-700 dark:bg-[#1d2336] dark:border-[#394363] dark:text-slate-200';
+      });
+    }
+
+    function saveA11ySettings() {
+      try {
+        localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(a11yState));
+      } catch (_) {}
+    }
+
+    function loadA11ySettings() {
+      try {
+        const saved = localStorage.getItem(A11Y_STORAGE_KEY);
+        if (saved) Object.assign(a11yState, JSON.parse(saved));
+      } catch (_) {}
+      applyA11yState();
+    }
+
+    function adjustFontScale(delta) {
+      a11yState.fontScale = Math.min(130, Math.max(90, a11yState.fontScale + delta));
+      applyA11yState();
+      saveA11ySettings();
+      announceA11y(`Tamanho do texto ajustado para ${a11yState.fontScale} por cento.`);
+    }
+
+    function toggleA11yOption(optName) {
+      if (!(optName in a11yState)) return;
+      a11yState[optName] = !a11yState[optName];
+      applyA11yState();
+      saveA11ySettings();
+      const nomes = {
+        highContrast: 'Alto contraste',
+        dyslexia: 'Fonte para leitura fácil',
+        reduceMotion: 'Reduzir animações',
+        highlight: 'Destacar controles'
+      };
+      announceA11y(`${nomes[optName] || optName} ${a11yState[optName] ? 'ativado' : 'desativado'}.`);
+    }
+
+    function resetA11ySettings() {
+      a11yState.fontScale = 100;
+      a11yState.highContrast = false;
+      a11yState.dyslexia = false;
+      a11yState.reduceMotion = false;
+      a11yState.highlight = false;
+      applyA11yState();
+      saveA11ySettings();
+      announceA11y('Configurações de acessibilidade restauradas para o padrão.');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        const modal = document.getElementById('modal-a11y');
+        if (modal && modal.getAttribute('aria-hidden') === 'false') closeModalA11y();
+        else openModalA11y(document.activeElement);
+      } else if (e.altKey && e.key === '1') {
+        e.preventDefault();
+        switchScreen('dashboard');
+      } else if (e.altKey && e.key === '2') {
+        e.preventDefault();
+        switchScreen('clientes');
+      } else if (e.altKey && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        speakPageSummary();
+      } else if (e.key === 'Escape') {
+        stopSpeech();
+        const modalA11y = document.getElementById('modal-a11y');
+        const modalView = document.getElementById('modal-view-client');
+        const modalForm = document.getElementById('modal-form-client');
+        if (modalA11y && modalA11y.getAttribute('aria-hidden') === 'false') closeModalA11y();
+        if (modalView && modalView.getAttribute('aria-hidden') === 'false') closeModalView();
+        if (modalForm && modalForm.getAttribute('aria-hidden') === 'false') closeModalForm();
+      }
+    });
+
+    function formatarReal(valor) {
+      if (valor === null || valor === undefined || Number.isNaN(Number(valor))) return '—';
+      return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function preencherCardsEstatisticas(dados) {
+      const mapa = {
+        'stat-ticket-medio': dados?.ticket_medio,
+        'stat-mediana': dados?.mediana,
+        'stat-p90': dados?.p90,
+        'stat-desvio-padrao': dados?.desvio_padrao
+      };
+      Object.entries(mapa).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = formatarReal(val);
+      });
+    }
+
+    async function carregarEstatisticasVendas() {
+      try {
+        const res = await fetch('/api/vendas/resumo');
+        if (!res.ok) throw new Error('Falha na API');
+        const dados = await res.json();
+        preencherCardsEstatisticas(dados);
+      } catch (_) {
+        preencherCardsEstatisticas(null);
+      }
+    }
+
+    function preencherCardsTaxas(dados) {
+      const elEntrega = document.getElementById('kpi-taxa-entrega');
+      const elServico = document.getElementById('kpi-taxa-servico');
+      const elGratis = document.getElementById('kpi-entrega-gratis');
+      const elGratisDesc = document.getElementById('kpi-entrega-gratis-desc');
+
+      if (!dados) {
+        if (elEntrega) elEntrega.textContent = '—';
+        if (elServico) elServico.textContent = '—';
+        if (elGratis) elGratis.textContent = '—';
+        if (elGratisDesc) elGratisDesc.textContent = 'Dados disponíveis com o servidor ligado (python server.py).';
+        return;
+      }
+
+      if (elEntrega) elEntrega.textContent = formatarReal(dados.taxa_entrega_total);
+      if (elServico) elServico.textContent = formatarReal(dados.taxa_servico_total);
+      if (elGratis) elGratis.textContent = `${Number(dados.entrega_gratis) || 0}`;
+      if (elGratisDesc) elGratisDesc.textContent = `De ${Number(dados.pedidos_delivery) || 0} pedidos delivery no total.`;
+    }
+
+    async function carregarTaxasEntrega() {
+      try {
+        const res = await fetch('/api/vendas/taxas');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const dados = await res.json();
+        preencherCardsTaxas(dados);
+      } catch (_) {
+        preencherCardsTaxas(null);
+      }
+    }
+
+    function obterCoresTemaPlotly() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        fontColor: isDark ? '#cbd5e1' : '#334155',
+        tickColor: isDark ? '#94a3b8' : '#64748b',
+        gridColor: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)',
+        textColor: isDark ? '#e2e8f0' : '#1e293b',
+      };
+    }
+
+    function aplicarTemaEmFiguraPlotly(fig) {
+      const cores = obterCoresTemaPlotly();
+      const layout = {
+        ...fig.layout,
+        font: { ...(fig.layout?.font || {}), color: cores.fontColor },
+        xaxis: {
+          ...(fig.layout?.xaxis || {}),
+          tickfont: { ...(fig.layout?.xaxis?.tickfont || {}), color: cores.fontColor },
+        },
+        yaxis: {
+          ...(fig.layout?.yaxis || {}),
+          gridcolor: cores.gridColor,
+          tickfont: { ...(fig.layout?.yaxis?.tickfont || {}), color: cores.tickColor },
+          title: { ...(fig.layout?.yaxis?.title || {}), font: { color: cores.tickColor } },
+        },
+      };
+      const data = (fig.data || []).map(trace => ({
+        ...trace,
+        textfont: { ...(trace.textfont || {}), color: cores.textColor },
+      }));
+      return { data, layout };
+    }
+
+    function atualizarTemaGraficosPlotly() {
+      if (typeof Plotly === 'undefined') return;
+      const cores = obterCoresTemaPlotly();
+      ['graficoFaturamentoUnidade', 'graficoTaxasArrecadadas'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.data) {
+          Plotly.relayout(el, {
+            'font.color': cores.fontColor,
+            'xaxis.tickfont.color': cores.fontColor,
+            'yaxis.tickfont.color': cores.tickColor,
+            'yaxis.title.font.color': cores.tickColor,
+            'yaxis.gridcolor': cores.gridColor,
+          });
+          Plotly.restyle(el, { 'textfont.color': cores.textColor });
+        }
+      });
+    }
+
+    async function carregarGraficoPlotly(elementoId, endpoint) {
+      const elemento = document.getElementById(elementoId);
+      if (!elemento) return;
+
+      if (typeof Plotly === 'undefined') {
+        elemento.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-300 text-center px-4">Biblioteca de gráficos indisponível no momento.</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const fig = await res.json();
+        const { data, layout } = aplicarTemaEmFiguraPlotly(fig);
+        const jaDesenhado = Boolean(elemento.data);
+        if (!jaDesenhado) {
+          elemento.innerHTML = '';
+          const valoresFinais = data.map(t => Array.isArray(t.y) ? [...t.y] : t.y);
+          const dataInicial = data.map(t => ({
+            ...t,
+            y: Array.isArray(t.y) ? t.y.map(() => 0) : t.y,
+          }));
+          await Plotly.react(elemento, dataInicial, layout, { responsive: true, displayModeBar: false });
+          Plotly.animate(
+            elemento,
+            { data: data.map((t, i) => ({ y: valoresFinais[i] })) },
+            { transition: { duration: 650, easing: 'cubic-out' }, frame: { duration: 650, redraw: false } }
+          );
+        } else {
+          Plotly.react(elemento, data, layout, { responsive: true, displayModeBar: false });
+        }
+      } catch (_) {
+        elemento.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-300 text-center px-4">Gráfico disponível quando o servidor estiver ligado (python server.py).</div>';
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderizarRankingClientes(lista) {
+      const tbody = document.getElementById('ranking-clientes-body');
+      if (!tbody) return;
+
+      if (!Array.isArray(lista) || lista.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400 dark:text-slate-300">Nenhum cliente encontrado no ranking.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lista.map((item, idx) => {
+        const nivelTexto = escapeHtml(item.nivel || 'Regular');
+        const isVip = String(item.nivel || '').toUpperCase() === 'VIP';
+        const badgeClasse = isVip
+          ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-300/60 dark:border-amber-500/30'
+          : 'bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300 border border-slate-200 dark:border-slate-600/40';
+
+        return `
+          <tr class="hover:bg-slate-50/70 dark:hover:bg-[#1e2438] transition-colors">
+            <td class="py-2.5 px-4 font-bold text-slate-500 dark:text-slate-300">#${idx + 1}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900 dark:text-white">${escapeHtml(item.nome)}</td>
+            <td class="py-2.5 px-4 text-slate-500 dark:text-slate-300">${escapeHtml(item.bairro)}</td>
+            <td class="py-2.5 px-4 font-mono">${Number(item.pedidos) || 0}</td>
+            <td class="py-2.5 px-4 font-bold text-slate-900 dark:text-white">${formatarReal(item.gasto_total)}</td>
+            <td class="py-2.5 px-4 text-right">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClasse}">${nivelTexto}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function carregarRankingClientes() {
+      const tbody = document.getElementById('ranking-clientes-body');
+      try {
+        const res = await fetch('/api/vendas/ranking');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const dados = await res.json();
+        renderizarRankingClientes(dados);
+      } catch (_) {
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400 dark:text-slate-300">Ranking disponível quando o servidor estiver ligado (python server.py).</td></tr>';
+        }
+      }
+    }
+  </script>
+</body>
+</html>

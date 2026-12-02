@@ -1,0 +1,41 @@
+/* Antigravity Generated Design System Variables */
+:root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --spacing-base: 8px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Light SaaS Mode (Referência 1) */
+  --bg-canvas: #f4fbfe;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --color-primary: #0ea5e9;
+  --color-primary-hover: #0284c7;
+  --color-success: #10b981;
+  --color-danger: #f43f5e;
+  --color-warning: #f97316;
+  --border-subtle: #e2e8f0;
+  --shadow-card: 0 4px 20px -2px rgba(14, 165, 233, 0.06);
+}
+
+[data-theme="dark"] {
+  /* Dark FinTech Mode (High Contrast) */
+  color-scheme: dark;
+  --bg-canvas: #0f121b;
+  --bg-surface: #181d2c;
+  --bg-surface-elevated: #22283c;
+  --bg-sidebar: #0b0e16;
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-sidebar: #f8fafc;
+  --text-muted: #94a3b8;
+  --color-primary: #00e676;
+  --color-primary-hover: #34d399;
+  --color-secondary: #38bdf8;
+  --border-subtle: #2c344d;
+  --shadow-card: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
