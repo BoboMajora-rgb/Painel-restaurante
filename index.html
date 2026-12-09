@@ -286,7 +286,7 @@
     }
   </style>
 </head>
-<body class="bg-[#f0f9ff] text-slate-800 dark:bg-[#0f121b] dark:text-slate-100 antialiased font-sans min-h-screen flex flex-col md:flex-row pb-16 md:pb-0">
+<body class="bg-[#f0f9ff] text-slate-800 dark:bg-[#0f121b] dark:text-slate-100 antialiased font-sans min-h-screen">
 
   <!-- Link de salto rápido para leitores de tela e teclado -->
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-sky-600 focus:text-white focus:text-xs focus:font-bold focus:shadow-xl">
@@ -295,6 +295,199 @@
 
   <!-- Região viva para anúncios dinâmicos em leitores de tela -->
   <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ========================================================================= -->
+  <!-- TELA DE AUTENTICAÇÃO (LOGIN & CADASTRO) — VISÍVEL ANTES DO LOGIN          -->
+  <!-- ========================================================================= -->
+  <section id="auth-screen" aria-label="Autenticação" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <!-- Glows decorativos na paleta do dashboard -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full bg-sky-400/20 dark:bg-sky-500/15 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 -right-28 w-96 h-96 rounded-full bg-emerald-400/20 dark:bg-amber-500/10 blur-3xl"></div>
+
+    <div class="relative z-10 w-full max-w-5xl rounded-3xl overflow-hidden bg-white/95 dark:bg-[#141826]/95 backdrop-blur-xl border border-slate-200/90 dark:border-[#2c344d] shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- COLUNA ESQUERDA: FORMULÁRIOS (LOGIN / CADASTRO) -->
+      <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between">
+        <!-- Topo: Marca + Alternador de Tema -->
+        <div class="flex items-center justify-between gap-3 mb-8">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-emerald-400 flex items-center justify-center text-white font-bold shadow-md shadow-sky-500/20" aria-hidden="true">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-extrabold text-sm tracking-tight block text-slate-900 dark:text-white leading-none">GourmetControl</span>
+              <span class="text-[10px] font-semibold text-slate-400 dark:text-slate-300 uppercase tracking-wider">Gestão Gastronômica</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="toggleTheme()" aria-label="Alternar tema claro ou escuro" class="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs text-slate-700 dark:border-[#323b57] dark:bg-[#1a2033] dark:hover:bg-[#262f4a] dark:text-slate-100 transition-colors" title="Alternar Tema">
+            <span id="theme-icon-auth" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+
+        <!-- Área central do formulário -->
+        <div class="my-auto max-w-sm w-full mx-auto">
+          <!-- Mensagem de erro / sucesso / status -->
+          <div id="auth-alert" role="alert" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold border"></div>
+
+          <!-- VIEW: LOGIN -->
+          <div id="auth-login-view">
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Entrar na sua conta</h1>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-300">Acesse o painel financeiro e operacional do restaurante.</p>
+
+            <form id="form-login" onsubmit="fazerLogin(event)" class="mt-6 space-y-4">
+              <div>
+                <label for="login-email" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">E-mail</label>
+                <input id="login-email" type="email" required autocomplete="email" placeholder="gerencia@restaurante.com"
+                  class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#1b2134] border border-slate-200 dark:border-[#2e3650] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all" />
+              </div>
+
+              <div>
+                <label for="login-senha" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Senha</label>
+                <div class="relative">
+                  <input id="login-senha" type="password" required autocomplete="current-password" placeholder="••••••••"
+                    class="w-full px-3.5 py-2.5 pr-10 rounded-xl text-sm bg-slate-50 dark:bg-[#1b2134] border border-slate-200 dark:border-[#2e3650] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all" />
+                  <button type="button" onclick="alternarVisibilidadeSenha('login-senha')" aria-label="Mostrar ou ocultar senha" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs">
+                    👁️
+                  </button>
+                </div>
+              </div>
+
+              <button id="btn-login-submit" type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-bold text-sm shadow-md shadow-sky-500/25 transition-all disabled:opacity-60">
+                Entrar
+              </button>
+            </form>
+
+            <p class="mt-5 text-center text-xs text-slate-500 dark:text-slate-300">
+              Não tem acesso ainda?
+              <button type="button" onclick="alternarTelaAuth('cadastro')" class="font-bold text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 underline-offset-2 hover:underline ml-1">
+                Criar uma conta
+              </button>
+            </p>
+          </div>
+
+          <!-- VIEW: CADASTRO (SIGN UP) -->
+          <div id="auth-register-view" class="hidden">
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Criar uma conta</h1>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-300">Cadastre seu e-mail e uma senha de no mínimo 6 caracteres.</p>
+
+            <form id="form-register" onsubmit="fazerCadastro(event)" class="mt-6 space-y-4">
+              <div>
+                <label for="register-email" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">E-mail</label>
+                <input id="register-email" type="email" required autocomplete="email" placeholder="seu@email.com"
+                  class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-[#1b2134] border border-slate-200 dark:border-[#2e3650] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all" />
+              </div>
+
+              <div>
+                <label for="register-senha" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Senha</label>
+                <div class="relative">
+                  <input id="register-senha" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"
+                    class="w-full px-3.5 py-2.5 pr-10 rounded-xl text-sm bg-slate-50 dark:bg-[#1b2134] border border-slate-200 dark:border-[#2e3650] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all" />
+                  <button type="button" onclick="alternarVisibilidadeSenha('register-senha')" aria-label="Mostrar ou ocultar senha" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs">
+                    👁️
+                  </button>
+                </div>
+              </div>
+
+              <button id="btn-register-submit" type="submit"
+                class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 dark:bg-sky-400 dark:hover:bg-sky-300 text-white dark:text-slate-950 font-bold text-sm shadow-md shadow-sky-500/25 transition-all disabled:opacity-60">
+                Cadastrar
+              </button>
+            </form>
+
+            <p class="mt-5 text-center text-xs text-slate-500 dark:text-slate-300">
+              Já possui cadastro?
+              <button type="button" onclick="alternarTelaAuth('login')" class="font-bold text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 underline-offset-2 hover:underline ml-1">
+                Já tenho conta
+              </button>
+            </p>
+          </div>
+        </div>
+
+        <p class="mt-8 text-[11px] text-slate-400 dark:text-slate-400 text-center lg:text-left">
+          Acesso protegido por sessão · GourmetControl
+        </p>
+      </div>
+
+      <!-- COLUNA DIREITA: PREVIEW VISUAL / WIDGETS FLUTUANTES (COMBINAÇÃO DOS LAYOUTS) -->
+      <div class="hidden lg:flex lg:col-span-6 relative p-8 flex-col justify-between bg-gradient-to-br from-sky-50 via-blue-50 to-emerald-50 dark:from-[#0b0e16] dark:via-[#11192e] dark:to-[#0d2235] border-l border-slate-200/70 dark:border-[#262d42] overflow-hidden">
+        <!-- Luz ambiente estilo layout escuro -->
+        <div aria-hidden="true" class="absolute -top-16 right-0 w-72 h-72 rounded-full bg-sky-400/25 dark:bg-sky-500/20 blur-3xl"></div>
+        <div aria-hidden="true" class="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-amber-400/20 dark:bg-amber-500/15 blur-3xl"></div>
+
+        <div class="relative z-10 flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-300">
+          <span>Painel em Tempo Real</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/80 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-sky-700 dark:text-sky-300">4 Unidades Ativas</span>
+        </div>
+
+        <!-- Cards flutuantes estilo SaaS fintech -->
+        <div class="relative z-10 my-auto py-8 flex flex-col items-center">
+          <!-- Card principal escuro (saldo/faturamento) -->
+          <div class="w-72 rounded-2xl bg-[#111625] text-white p-5 shadow-2xl border border-slate-700/60 relative">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-sky-400 inline-block"></span>
+                <span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block -ml-2 opacity-90"></span>
+              </div>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Resumo</span>
+            </div>
+            <p class="text-2xl font-extrabold tracking-tight">R$ 13.455,70</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Faturamento consolidado</p>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-300">
+              <span>160 pedidos</span>
+              <span class="text-emerald-400 font-bold">Ticket R$ 84,10</span>
+            </div>
+          </div>
+
+          <!-- Widget flutuante superior direito -->
+          <div class="self-end -mt-36 mr-2 w-56 rounded-2xl bg-white dark:bg-[#1a2033] p-3.5 shadow-xl border border-slate-200/80 dark:border-[#2e3650]">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[10px] text-slate-400 font-semibold">Canais Ativos</p>
+                <p class="text-xs font-extrabold text-slate-800 dark:text-white">Delivery &amp; Salão</p>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center shadow-sm">+32</span>
+            </div>
+            <p class="mt-2 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Entregas grátis monitoradas</p>
+          </div>
+
+          <!-- Widget flutuante inferior esquerdo (mini barras) -->
+          <div class="self-start mt-16 ml-2 w-52 rounded-2xl bg-white dark:bg-[#1a2033] p-3.5 shadow-xl border border-slate-200/80 dark:border-[#2e3650]">
+            <p class="text-[10px] font-bold text-slate-500 dark:text-slate-300 mb-2">Desempenho Semanal</p>
+            <div class="flex items-end gap-2 h-10">
+              <span class="flex-1 h-4 rounded-md bg-slate-200 dark:bg-slate-700"></span>
+              <span class="flex-1 h-6 rounded-md bg-sky-400"></span>
+              <span class="flex-1 h-9 rounded-md bg-sky-500"></span>
+              <span class="flex-1 h-5 rounded-md bg-amber-400"></span>
+              <span class="flex-1 h-8 rounded-md bg-emerald-400"></span>
+              <span class="flex-1 h-7 rounded-md bg-sky-500"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rodapé do painel direito -->
+        <div class="relative z-10 rounded-2xl bg-white/80 dark:bg-[#141826]/80 backdrop-blur-md p-3.5 border border-slate-200/80 dark:border-[#2c344d] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-sky-500 text-white font-bold text-xs flex items-center justify-center">GC</div>
+            <div>
+              <p class="text-xs font-bold text-slate-800 dark:text-white">GourmetControl BI</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-300">Indicadores, clientes e taxas em um só lugar.</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-[10px] shrink-0">Seguro</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- DASHBOARD (COMEÇA ESCONDIDO NO HTML; SÓ ABRE COM SESSÃO 200 DA API)       -->
+  <!-- ========================================================================= -->
+  <div id="app-dashboard" class="hidden w-full min-h-screen flex-col md:flex-row pb-16 md:pb-0">
 
   <!-- ========================================================================= -->
   <!-- SIDEBAR (DESKTOP - APENAS AS 2 TELAS CONFORME SPEC.MD) -->
@@ -367,10 +560,16 @@
           GR
         </div>
         <div class="text-xs flex-1 min-w-0">
-          <p class="font-bold text-slate-900 dark:text-white truncate">Gerente Geral</p>
-          <p class="text-[10px] text-slate-400 dark:text-slate-300 truncate">gerencia@restaurante.com</p>
+          <p class="font-bold text-slate-900 dark:text-white truncate">Conta Conectada</p>
+          <p id="sidebar-user-email" class="text-[10px] text-slate-400 dark:text-slate-300 truncate">gerencia@restaurante.com</p>
         </div>
       </div>
+
+      <!-- Botão Sair (Desktop) -->
+      <button type="button" onclick="fazerLogout()" id="btn-logout-desktop" class="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-xs font-bold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-300 transition-all">
+        <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        <span>Sair</span>
+      </button>
     </div>
   </aside>
 
@@ -404,6 +603,10 @@
       <button onclick="openModalAddClient(this)" class="flex items-center gap-1 bg-sky-500 hover:bg-sky-600 text-white dark:bg-sky-400 dark:hover:bg-sky-300 dark:text-slate-950 px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-sm">
         <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         <span>Cliente</span>
+      </button>
+      <!-- Botão Sair (Mobile) -->
+      <button type="button" onclick="fazerLogout()" id="btn-logout-mobile" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30 text-xs font-bold transition-colors">
+        Sair
       </button>
     </div>
   </header>
@@ -1051,6 +1254,7 @@
     </button>
 
   </nav>
+  </div><!-- /#app-dashboard -->
 
   <!-- ========================================================================= -->
   <!-- MODAL: VISUALIZAR CLIENTE (COM HISTÓRICO DE PEDIDOS) -->
@@ -2119,24 +2323,27 @@
       const iconDesk = document.getElementById('theme-icon-desktop');
       const labelDesk = document.getElementById('theme-label-desktop');
       const iconMob = document.getElementById('theme-icon-mobile');
+      const iconAuth = document.getElementById('theme-icon-auth');
 
       if (isDark) {
-        document.body.className = "bg-[#0f121b] text-slate-100 antialiased font-sans min-h-screen flex flex-col md:flex-row pb-16 md:pb-0";
+        document.body.className = "bg-[#0f121b] text-slate-100 antialiased font-sans min-h-screen";
         sidebar.className = "hidden md:flex flex-col justify-between w-64 bg-[#0b0e16] border-r border-[#262d42] p-5 transition-colors duration-300 z-30 shrink-0 select-none text-slate-100";
         iconDesk.textContent = "☀️";
         labelDesk.textContent = "Modo Claro";
         iconMob.textContent = "☀️";
+        if (iconAuth) iconAuth.textContent = "☀️";
 
         document.querySelectorAll('.kpi-card, .chart-card').forEach(el => {
           el.classList.remove('bg-white', 'border-slate-200/80', 'shadow-soft');
           el.classList.add('bg-[#181d2c]', 'border-[#2c344d]', 'text-slate-50', 'shadow-darkCard');
         });
       } else {
-        document.body.className = "bg-[#f0f9ff] text-slate-800 dark:bg-[#0f121b] dark:text-slate-100 antialiased font-sans min-h-screen flex flex-col md:flex-row pb-16 md:pb-0";
+        document.body.className = "bg-[#f0f9ff] text-slate-800 dark:bg-[#0f121b] dark:text-slate-100 antialiased font-sans min-h-screen";
         sidebar.className = "hidden md:flex flex-col justify-between w-64 bg-white dark:bg-[#0b0e16] border-r border-slate-200/90 dark:border-[#262d42] p-5 transition-colors duration-300 z-30 shrink-0 select-none dark:text-slate-100";
         iconDesk.textContent = "🌙";
         labelDesk.textContent = "Modo Escuro";
         iconMob.textContent = "🌙";
+        if (iconAuth) iconAuth.textContent = "🌙";
 
         document.querySelectorAll('.kpi-card, .chart-card').forEach(el => {
           el.classList.add('bg-white', 'border-slate-200/80', 'shadow-soft');
@@ -2144,20 +2351,75 @@
         });
       }
 
-      initRestaurantCharts();
-      atualizarTemaGraficosPlotly();
+      const appDash = document.getElementById('app-dashboard');
+      if (appDash && !appDash.classList.contains('hidden')) {
+        initRestaurantCharts();
+        atualizarTemaGraficosPlotly();
+      }
     }
 
-    // INICIALIZAÇÃO AUTOMÁTICA
-    window.addEventListener('DOMContentLoaded', () => {
-      try {
-        const savedTheme = localStorage.getItem('gourmetcontrol_theme');
-        if (savedTheme === 'dark' || savedTheme === 'light') {
-          applyTheme(savedTheme);
-        }
-      } catch (_) {}
+    // =========================================================================
+    // 8. AUTENTICAÇÃO E CONTROLE DE SESSÃO (https://restaurante-aulas-api.vercel.app)
+    // =========================================================================
+    const AUTH_API = 'https://restaurante-aulas-api.vercel.app';
+    const AUTH_TOKEN_KEY = 'gourmetcontrol_auth_token';
+    let dashboardInicializado = false;
 
-      // Tentar fetch assíncrono caso esteja em servidor local
+    function mostrarAlertaAuth(mensagem, tipo = 'erro') {
+      const box = document.getElementById('auth-alert');
+      if (!box) return;
+      if (!mensagem) {
+        box.className = 'hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold border';
+        box.textContent = '';
+        return;
+      }
+      if (tipo === 'sucesso') {
+        box.className = 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30';
+      } else if (tipo === 'info') {
+        box.className = 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30';
+      } else {
+        box.className = 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30';
+      }
+      box.textContent = mensagem;
+    }
+
+    function alternarTelaAuth(tela, limparAlerta = true) {
+      const loginView = document.getElementById('auth-login-view');
+      const registerView = document.getElementById('auth-register-view');
+      if (limparAlerta) mostrarAlertaAuth('');
+      if (tela === 'cadastro') {
+        loginView.classList.add('hidden');
+        registerView.classList.remove('hidden');
+      } else {
+        registerView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+      }
+    }
+
+    function alternarVisibilidadeSenha(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function liberarDashboard(email) {
+      const authScreen = document.getElementById('auth-screen');
+      const appDash = document.getElementById('app-dashboard');
+      const emailEl = document.getElementById('sidebar-user-email');
+      if (email && emailEl) emailEl.textContent = email;
+
+      if (authScreen) authScreen.classList.add('hidden');
+      if (appDash) {
+        appDash.classList.remove('hidden');
+        appDash.classList.add('flex');
+      }
+      inicializarDashboardDados();
+    }
+
+    function inicializarDashboardDados() {
+      if (dashboardInicializado) return;
+      dashboardInicializado = true;
+
       if (!globalClientes.length || !globalPedidos.length) {
         Promise.all([
           fetch('clientes .json').then(r => r.json()).catch(() => []),
@@ -2174,18 +2436,135 @@
         renderDashboardStats();
         renderClientsTable();
       }
-      // Carregar estatísticas dos pedidos via API (/api/vendas/resumo)
       carregarEstatisticasVendas();
-      // Carregar taxas de entrega, serviço e entregas grátis (/api/vendas/taxas)
       carregarTaxasEntrega();
-      // Carregar gráfico Plotly de Faturamento por Unidade (/api/graficos/faturamento-unidade)
       carregarGraficoPlotly('graficoFaturamentoUnidade', '/api/graficos/faturamento-unidade');
-      // Carregar gráfico Plotly de Taxas Arrecadadas (/api/graficos/taxas)
       carregarGraficoPlotly('graficoTaxasArrecadadas', '/api/graficos/taxas');
-      // Carregar ranking Top 10 Clientes (/api/vendas/ranking)
       carregarRankingClientes();
+      initRestaurantCharts();
+    }
+
+    async function verificarSessaoInicial() {
+      let token = null;
+      try {
+        token = localStorage.getItem(AUTH_TOKEN_KEY);
+      } catch (_) {}
+
+      if (!token) {
+        alternarTelaAuth('login');
+        return;
+      }
+
+      mostrarAlertaAuth('Verificando sessão...', 'info');
+      try {
+        const res = await fetch(`${AUTH_API}/api/sessao`, {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const dados = await res.json().catch(() => ({}));
+
+        if (res.status === 200) {
+          mostrarAlertaAuth('');
+          liberarDashboard(dados.email || '');
+        } else if (res.status === 401) {
+          try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
+          mostrarAlertaAuth('');
+          alternarTelaAuth('login', false);
+        } else {
+          mostrarAlertaAuth(dados.erro || 'Não foi possível validar sua sessão na API.', 'erro');
+        }
+      } catch (_) {
+        mostrarAlertaAuth('API de autenticação indisponível no momento. Tente novamente em instantes.', 'erro');
+      }
+    }
+
+    async function fazerLogin(event) {
+      event.preventDefault();
+      const email = (document.getElementById('login-email')?.value || '').trim();
+      const senha = document.getElementById('login-senha')?.value || '';
+      const btn = document.getElementById('btn-login-submit');
+
+      mostrarAlertaAuth('');
+      if (btn) { btn.disabled = true; btn.textContent = 'Entrando...'; }
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha })
+        });
+        const dados = await res.json().catch(() => ({}));
+
+        if (res.status === 200 && dados.token) {
+          try { localStorage.setItem(AUTH_TOKEN_KEY, dados.token); } catch (_) {}
+          document.getElementById('login-senha').value = '';
+          liberarDashboard(dados.email || email);
+        } else {
+          mostrarAlertaAuth(dados.erro || 'E-mail ou senha inválidos.', 'erro');
+        }
+      } catch (_) {
+        mostrarAlertaAuth('Não foi possível conectar à API de autenticação. Verifique sua conexão.', 'erro');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+      }
+    }
+
+    async function fazerCadastro(event) {
+      event.preventDefault();
+      const email = (document.getElementById('register-email')?.value || '').trim();
+      const senha = document.getElementById('register-senha')?.value || '';
+      const btn = document.getElementById('btn-register-submit');
+
+      if (senha.length < 6) {
+        mostrarAlertaAuth('A senha deve ter no mínimo 6 caracteres.', 'erro');
+        return;
+      }
+
+      mostrarAlertaAuth('');
+      if (btn) { btn.disabled = true; btn.textContent = 'Cadastrando...'; }
+
+      try {
+        const res = await fetch(`${AUTH_API}/api/usuarios`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha })
+        });
+        const dados = await res.json().catch(() => ({}));
+
+        if (res.status === 201) {
+          document.getElementById('register-senha').value = '';
+          const loginEmail = document.getElementById('login-email');
+          if (loginEmail) loginEmail.value = email;
+          alternarTelaAuth('login', false);
+          mostrarAlertaAuth('Conta criada. Agora entre.', 'sucesso');
+        } else {
+          mostrarAlertaAuth(dados.erro || 'Não foi possível criar a conta.', 'erro');
+        }
+      } catch (_) {
+        mostrarAlertaAuth('Não foi possível conectar à API de autenticação. Tente novamente.', 'erro');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Cadastrar'; }
+      }
+    }
+
+    function fazerLogout() {
+      try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
+      window.location.reload();
+    }
+
+    // INICIALIZAÇÃO AUTOMÁTICA
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedTheme = localStorage.getItem('gourmetcontrol_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          applyTheme(savedTheme);
+        }
+      } catch (_) {}
+
       // Restaurar preferências de acessibilidade salvas
       loadA11ySettings();
+      // Verificar sessão na API antes de liberar o dashboard
+      verificarSessaoInicial();
     });
 
     // =========================================================================
